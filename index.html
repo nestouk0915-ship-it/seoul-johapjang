@@ -57,7 +57,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-a
 .bdg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .okb,.ngb{display:inline-block;font-weight:800;font-size:11px;padding:2px 8px;border-radius:6px;margin-bottom:6px}.okb{background:var(--good);color:#04120d}.ngb{background:var(--bad);color:#fff}
 .nwb{display:block;width:100%;background:#101c19;border:1px solid rgba(233,196,106,.35);border-radius:10px;padding:8px 10px;margin:6px 0 8px;font-size:12px;font-weight:600}.nwb i{display:block;font-style:normal;font-size:10px;color:var(--gold);margin-bottom:2px}
-.btn{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700;font-size:13px}.btn.p{background:linear-gradient(135deg,#2fd3a0,#1ea882);color:#03130d}.btn.wide{width:100%;margin-top:4px}
+.btn{padding:9px 14px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:700;font-size:13px}.btn.p{background:linear-gradient(135deg,#2fd3a0,#1ea882);color:#03130d}.btn.wide{width:100%;margin-top:4px}#goN{position:sticky;bottom:-14px;box-shadow:0 -10px 18px rgba(10,22,20,.95);z-index:2}
+.ana{margin:4px 0 8px;padding:9px 10px;border-radius:12px;background:rgba(233,196,106,.06);border:1px solid rgba(233,196,106,.25)}
+.an-h{font-weight:800;color:var(--gold);font-size:12.5px;margin-bottom:5px}.an-st{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.an-st span{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(47,211,160,.15);color:var(--acc)}
+.an-r{display:flex;gap:6px;align-items:flex-start;margin:4px 0}.an-r i{font-style:normal;font-size:10.5px;color:var(--sub);flex:none;width:52px;padding-top:2px}.an-r div{display:flex;flex-wrap:wrap;gap:3px}
+.an-luck{font-size:11.5px;margin:6px 0;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.an-luck.gd{color:#5ee0a6}.an-luck.bdx{color:#ff9aa3}
+.an-x{font-size:12px;color:#dbe6e2;margin-top:7px;line-height:1.5}.an-x i{display:block;font-style:normal;font-size:10.5px;color:var(--gold);font-weight:700;margin-bottom:1px}
+.an-o{margin-top:8px}.an-o summary{font-size:12px;font-weight:700;color:var(--acc);cursor:pointer;padding:4px 0}.an-oi{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04)}.an-oi b{font-size:12px}
 #ov{position:fixed;inset:0;background:rgba(0,4,3,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
 #ov.on{display:flex}
 #mb{background:#0c1a17;border:1px solid rgba(47,211,160,.25);border-radius:16px;padding:14px 16px;width:min(560px,96vw);max-height:92vh;overflow-y:auto}
@@ -544,6 +550,212 @@ const ARCH=[
 ];
 const MODS=['· 프리미엄 브랜드 · 환급','· 프리미엄 브랜드 · 분담','· 실속 브랜드 · 환급','· 실속 브랜드 · 분담'];
 
+/* ===== 선택지 재설계: 모든 선택지는 얻는 것과 잃는 것이 함께 있다 ===== */
+const CH={
+e1:[
+ {t:'주민 모금으로 바로 진행 — 추진 열기를 살린다',p:S=>.45+S.t/150,ok:{e:{c:7,t:3,m:-1},r:'모금 목표를 채웠고 D등급, 재건축 가능 판정이에요. "우리가 해냈다"는 분위기예요.',n:'safe_ok'},ng:{e:{c:-3,t:-3,m:2},r:'모금이 지지부진해 진단이 밀렸어요. "돈만 걷는다"는 글이 올라왔어요.',n:'safe_ng'}},
+ {t:'구청 지원 기다리기 — 돈 한 푼 안 쓰는 깨끗한 출발',e:{m:5,f:2,k:-5,c:3,t:2},r:'5개월을 기다렸지만 공공 예산으로 진단을 마쳤어요. "구청이 인정한 단지"라는 말이 돌아요.',n:'safe_ng'},
+ {t:'추진위 명의 대출로 즉시 선납',e:{f:-3,fin:40,c:4,t:2,m:-2,k:4},r:'추진위 명의로 돈을 빌려 진단을 끝냈어요. 빨랐지만 이자가 붙기 시작했고 "빚부터 졌다"는 말도 나와요.',n:'safe_ok'}],
+e2:[
+ {t:'신속통합기획 — 인허가 고속도로',e:{m:-5,rent:1,donate:100,c:-2,fl:'sintong'},r:'신통기획 대상지로 선정됐어요. 인허가가 빨라지는 대신 임대 비율과 공공기여가 늘었어요.',n:'sintong'},
+ {t:'민간 재건축 — 용적률을 끝까지 끌어올린다',e:{m:5,grow:.03,c:2,t:-1},r:'설계 자유도를 확보해 세대수를 늘렸어요. 대신 심의가 길어질 거예요.',n:'private'},
+ {t:'주민투표로 결정 — 과정의 정당성',e:{m:2,t:5,c:2,fl:'sintong'},r:'투표 결과 신통기획으로 결정됐어요. 시간은 들었지만 아무도 절차를 문제 삼지 못해요.',n:'sintong'}],
+e3:[
+ {t:'수용하고 용적률 인센티브를 챙긴다',e:{donate:120,grow:.015,m:-1,t:-2},r:'공원·보행통로를 내주고 용적률 인센티브를 받았어요. "우리 땅 내줬다"는 불만도 있어요.',n:'donate'},
+ {t:'공원 대신 어린이집으로 역제안',p:S=>.5+S.t/250,ok:{e:{donate:50,grow:.008,t:3},r:'구청장이 대안을 받아들였어요. 부담을 절반으로 줄였어요.'},ng:{e:{m:4,t:-2},r:'구청장이 "원안 아니면 보류"라며 4개월을 끌었어요.'}},
+ {t:'원안 사수 — 서울시에 직접 상정',e:{m:5,c:5,t:3,grow:.01,k:2,fl:'guOff'},r:'땅을 한 평도 내주지 않았어요. 주민들은 환호하지만 구청과의 관계가 틀어졌어요.',n:'zone_ng'}],
+e4:[
+ {t:'선정 과정 전부 공개',e:{t:5,k:-6,m:1,c:-2},r:'회의록과 평가표를 모두 공개했어요. 의혹은 꺼졌지만 몇몇 허술한 절차가 드러나 뒷말이 남았어요.'},
+ {t:'정비업체 공개 재입찰 — 수수료도 다시 깎는다',e:{m:3,t:3,k:-8,f:3},r:'공개 입찰로 업체를 다시 뽑았어요. 3개월이 들었지만 수수료가 낮아졌어요.'},
+ {t:'법적 대응 예고하며 정면으로 일축',p:()=>.55,ok:{e:{t:4,c:3,m:-1},r:'고발이 무혐의로 끝났어요. 흔들리지 않는 모습에 오히려 지지가 늘었어요.'},ng:{e:{k:12,t:-5},r:'수사가 길어지며 의혹이 계속 기사화돼요.',n:'rebate'}}],
+e5:[
+ {t:'편입 — 반듯한 부지로 사업성 극대화',e:{grow:.025,c:-5,fl:'annex'},r:'부지가 반듯해져 배치가 좋아지고 세대가 늘었어요. 대신 동의를 받아야 할 사람이 늘었어요.',n:'boundary'},
+ {t:'제척 — 속도와 동의율 우선',e:{grow:-.01,m:-3,c:4},r:'외곽 필지를 빼고 경계를 확정했어요. 3개월 단축됐고 반대도 줄었어요.'},
+ {t:'상가만 편입, 단독주택은 제척',e:{grow:.012,c:-1,t:2,m:1,fl:'annex'},r:'절충안으로 정리했어요. 상가 쪽 요구가 숙제로 남았어요.',n:'boundary'}],
+e6:[
+ {t:'105동에 신축 동호수 우선 배정 약속',e:{c:6,t:-3,m:-1,fl:'dong105'},r:'105동 동의율이 과반을 넘었어요. 다른 동에서 "특혜"라는 말이 나와요.',n:'dong'},
+ {t:'105동 간담회 10회 — 설득으로 정면 돌파',e:{c:4,t:5,m:3,f:-.5,fl:'dong105'},r:'끈질긴 설득으로 과반을 넘겼어요. 3개월이 걸렸지만 신뢰가 쌓였어요.'},
+ {t:'105동 빼고 분할 추진 — 볼모 정치 거부',e:{grow:-.02,m:1,c:4,t:3,k:-2,fl:'dong105'},r:'105동을 빼고 가기로 했어요. 사업 규모는 줄었지만 원칙을 지켰다는 평가예요.',n:'dong'}],
+e7:[
+ {t:'OS 계속 투입 — 동의율이 곧 속도',e:{c:8,f:-4,k:7,t:-2,m:-1},r:'동의서는 쑥쑥 들어오지만 돈이 빠르게 나가고 감사 지적도 쌓여요.',n:'os'},
+ {t:'OS 철수, 자원봉사단으로 전환',e:{c:3,t:5,m:2,f:2},r:'이웃끼리 설득하는 방식으로 바꿨어요. 느리지만 진정성이 있고 돈도 아꼈어요.'},
+ {t:'계약 내역 공개하고 단가만 낮춰 유지',e:{t:3,k:-5,c:4,f:-2,m:1},r:'단가와 계약서를 공개하고 단가를 낮췄어요. 비판은 잦아들었지만 효과도 줄었어요.'}],
+e8:[
+ {t:'철회서 본인 의사 전수 확인',p:S=>.45+(S.flags.voteClean?.3:0)+S.t/250,ok:{e:{c:3,t:4,k:-3},r:'철회서 중 상당수가 본인 의사가 아니었어요. 정족수를 지키고 비대위 신뢰가 떨어졌어요.'},ng:{e:{c:-5,m:2},r:'철회서 대부분이 유효했어요. 총회를 미뤄야 해요.',n:'withdraw'}},
+ {t:'총회 2개월 연기 — 확실하게 다시 모은다',e:{m:2,c:5,t:1},r:'총회를 미루고 다시 동의서를 받았어요. 확실한 정족수를 확보했어요.',n:'withdraw'},
+ {t:'예정대로 강행 — 기세로 밀어붙인다',p:S=>.35+S.c/200,ok:{e:{c:3,m:-2,t:-1},r:'아슬아슬하게 정족수를 넘겼어요. 일정이 오히려 당겨졌어요.'},ng:{e:{c:-7,t:-5,k:5},r:'정족수 미달로 총회가 무산됐어요.'}}],
+e9:[
+ {t:'독립정산제는 수용, 1층 배정은 거절',e:{c:5,t:1,price:-.3,fl:'storeDeal'},r:'상가동 동의를 얻었어요. 1층 배정은 추후 협의로 미뤘어요.',n:'store'},
+ {t:'모두 수용 — 최단 시간에 동의 확보',e:{c:8,m:-2,price:-1.2,t:-3,fl:'storeDeal'},r:'상가 요구를 다 들어줬어요. 빨랐지만 아파트 조합원들이 불만이에요.',n:'store'},
+ {t:'토지분할 소송 — 상가를 떼어내 사업 단순화',e:{m:5,f:-2,c:3,grow:.015,lit:1,t:2},r:'상가를 사업에서 분리하는 소송을 냈어요. 오래 걸리지만 이후 갈등의 뿌리를 없앴어요.'}],
+e10:[
+ {t:'감정가 상향 합의 — 소송 없이 끝낸다',e:{fin:60,t:3,m:-1,c:2},r:'시세에 맞춰 합의했어요. 비용은 늘었지만 소송 리스크가 사라졌어요.'},
+ {t:'법대로 소송 — 한 푼도 더 못 준다',e:{m:3,lit:1,c:3,t:1,cash:-1,fin:-40},r:'소송에 들어갔어요. 판결까지 시간이 들지만 감정가 그대로 갈 공산이 커요.'},
+ {t:'직접 설득해 조합 가입 유도',p:S=>.35+S.t/200,ok:{e:{c:4,t:3,cash:-1,m:-1},r:'상당수가 조합에 가입하기로 했어요. 돈도 시간도 아꼈어요.'},ng:{e:{m:3,t:-1},r:'설득이 먹히지 않았어요. 결국 소송이에요.'}}],
+e11:[
+ {t:'공사비 상한 올려 재입찰 — 1군 경쟁 유도',e:{cost:40,m:3,price:1.5,fl:'goodBid'},r:'상한을 올리자 대형사들이 들어왔어요. 브랜드 가치는 오르지만 공사비도 올랐어요.',n:'bidfail'},
+ {t:'수의계약 전환 — 시간이 곧 돈',e:{m:-3,cost:45,k:4,fl:'noBid'},r:'수의계약으로 빠르게 가기로 했어요. 시공사 입김이 세졌어요.',n:'bidfail'},
+ {t:'조건 유지하고 3차 입찰 — 공사비 사수',p:()=>.45,ok:{e:{m:3,t:2},r:'3차 입찰에 중견사들이 들어왔어요. 공사비를 지켰어요.'},ng:{e:{m:5,cost:25},r:'또 유찰됐어요. 결국 상한을 올렸어요.'}}],
+e12:[
+ {t:'해당 시공사 입찰 자격 박탈',e:{t:6,k:-4,cost:20,fl:'banOne'},r:'단호하게 처리했어요. 경쟁자가 줄어 공사비는 오를 듯해요.',n:'gift'},
+ {t:'경고 후 진행 — 경쟁 구도는 유지',e:{k:6,t:-2,cost:-25},r:'경쟁이 유지돼 공사비 제안이 낮아졌어요. 대신 "봐주기"라는 말이 돌아요.',n:'gift'},
+ {t:'선물 회수·공지 후 벌점만 부과',e:{t:3,m:1,k:-1,cost:5},r:'선물을 돌려보내고 사실을 공지했어요. 무난한 절충이에요.'}],
+e13:[
+ {t:'조항 삭제 재협상 — 대여금도 지킨다',p:S=>.45+S.t/200+(S.flags.toxFound>=2?.2:0),ok:{e:{m:2,t:2,fl:'escFixed'},r:'대여금 조건은 그대로 두고 물가변동을 5% 초과분만 반영하기로 바꿨어요.'},ng:{e:{m:3,cost:30},r:'시공사가 버텨서 공사비를 올려주고 조항을 고쳤어요.',n:'toxic'}},
+ {t:'대여금 한도를 줄이는 대신 조항 삭제',e:{fl:'escFixed',loanCut:.4,t:2,m:-1},r:'대여금 한도가 줄었지만 독소조항은 확실히 뺐어요.'},
+ {t:'그대로 서명하고 대여금 한도 상향 받기',e:{m:-2,fl:'escAll',k:5,f:10,loanUp:.3},r:'빠르게 서명하는 대신 대여금 한도를 더 받아냈어요. 물가가 오르면 위험해요.',n:'toxic'}],
+e14:[
+ {t:'단독 시공만 허용 — 브랜드 프리미엄',e:{c:4,price:1.5,cost:30,fl:'solo'},r:'단독 시공 조건으로 공고했어요. 분양가 기대는 오르지만 공사비도 올라요.',n:'consort'},
+ {t:'컨소시엄 허용 — 공사비와 리스크 분산',e:{c:-4,cost:-30,price:-1,fl:'consort'},r:'컨소시엄을 허용했어요. 공사비 부담이 크게 줄었어요.',n:'consort'},
+ {t:'컨소시엄 + 단일 브랜드 조건',p:()=>.5,ok:{e:{cost:-15,c:2},r:'단일 브랜드를 쓰는 조건으로 합의했어요. 두 마리 토끼를 잡았어요.'},ng:{e:{m:3},r:'건설사들이 거부해 공고를 다시 냈어요.'}}],
+e15:[
+ {t:'해지하고 시공사 교체 — 다시 판을 짠다',e:{fl:'replace',m:6,t:3,price:2,lit:1},r:'계약을 해지했어요. 대여금 상환과 소송이 시작되지만 새 시공사로 다시 경쟁을 붙여요.',n:'terminate'},
+ {t:'해지 경고로 압박 후 재협상',p:S=>.5+S.t/250,ok:{e:{t:3,price:.8},r:'시공사가 특화설계를 원상 복구했어요.'},ng:{e:{t:-3,m:2},r:'시공사가 꿈쩍하지 않아요.'}},
+ {t:'축소 수용하고 공사비 인하로 맞교환',e:{price:-1,cost:-25,t:-2,m:-1},r:'특화설계 축소를 받아들이는 대신 공사비를 깎았어요.'}],
+e16:[
+ {t:'최고층 하향 수용 — 심의 즉시 통과',e:{grow:-.03,m:-3,t:1,fl:'lowRise'},r:'층수를 낮췄어요. 심의는 바로 통과했지만 세대가 줄었어요.',n:'sun'},
+ {t:'동 배치 재설계 — 세대수 사수',e:{m:3,f:-3,grow:-.005,price:1},r:'동 간격과 방향을 바꿔 일조 시간을 확보했어요. 배치가 오히려 좋아졌어요.'},
+ {t:'인근 주민 보상금으로 민원 정리',e:{donate:150,k:4,m:-1},r:'보상금으로 민원을 정리했어요. 층수는 지켰지만 돈이 나갔고 뒷말도 있어요.'}],
+e17:[
+ {t:'공개 추첨 수용 — 인허가 급행',e:{m:-3,c:-5,t:-3,price:-.5},r:'공개 추첨을 받아들였어요. 인허가는 빨라졌지만 조합원 반발이 커요.',n:'mix'},
+ {t:'저층·특정 동 혼합 절충안',p:S=>.45+S.t/220,ok:{e:{t:3,m:1},r:'구청이 절충안을 받아들였어요.'},ng:{e:{m:4,t:-2},r:'구청이 보류했어요. 4개월이 날아갔어요.',n:'mix'}},
+ {t:'행정소송 불사 — 조합원 재산 지킨다',e:{m:6,lit:1,c:5,t:4,price:.8},r:'소송에 들어갔어요. 조합원들은 열렬히 응원하지만 시간이 걸려요.',n:'mix'}],
+e18:[
+ {t:'지하차도 수용 — 단지 가치도 오른다',e:{donate:350,m:-2,price:1.2},r:'지하차도를 짓기로 했어요. 큰돈이 들지만 교통이 좋아져 분양가에 반영돼요.',n:'tunnel'},
+ {t:'신호체계·차로 확장 대안 제시',p:()=>.55,ok:{e:{donate:90,m:1},r:'대안이 받아들여졌어요. 돈을 크게 아꼈어요.'},ng:{e:{donate:300,m:4},r:'결국 지하차도로 결정됐어요. 시간까지 잃었어요.',n:'tunnel'}},
+ {t:'세대수 줄여 교통량 감축',e:{grow:-.012,m:-1,c:2,fee:-.5},r:'세대수를 줄여 교통영향을 낮췄어요. 단지는 쾌적해졌어요.'}],
+e19:[
+ {t:'시설 일부 축소 — 관리비부터 잡는다',e:{fee:-3,c:3,t:2,commCut:.3,buzz:-3},r:'수영장 레인과 라운지 규모를 줄였어요. 반발은 누그러졌지만 청약 매력도 줄었어요.',n:'comm'},
+ {t:'이용자 부담 유료화',e:{fee:-2,t:1,c:-1},r:'이용하는 사람이 내는 구조로 바꿨어요. 이용률은 떨어질 수 있어요.'},
+ {t:'원안 유지 — 결국 집값이 오른다',e:{c:-4,t:-2,buzz:5,price:.8},r:'원안을 밀어붙였어요. 청약 매력과 분양가 기대는 올랐어요.',n:'comm'}],
+e20:[
+ {t:'즉시 전면 공개하고 사과',e:{t:4,k:-6,c:-2,f:-.5},r:'모든 자료를 공개하고 사과했어요. 고발은 가라앉겠지만 "역시 늦었다"는 비판도 받았어요.',n:'good'},
+ {t:'법률 대응 — 행정 착오일 뿐',p:()=>.55,ok:{e:{t:3,c:2,f:-1},r:'단순 착오로 인정돼 불기소됐어요. 리더십이 흔들리지 않았어요.'},ng:{e:{k:12,t:-5,f:-1,lit:1},r:'고발이 기소로 이어졌어요.',n:'disclose'}},
+ {t:'실시간 정보공개 시스템 구축',e:{t:6,k:-9,f:-3,m:1},r:'온라인 실시간 공개 시스템을 만들었어요. 돈과 시간이 들었지만 재발 위험이 사라졌어요.',n:'good'}],
+e21:[
+ {t:'제3의 감정평가 재실시',e:{m:3,f:-4,t:4,c:3},r:'재감정으로 격차를 일부 좁혔어요. 시간과 돈이 들었어요.',n:'appraise'},
+ {t:'평형별 대표 협의체로 보정률 합의',e:{m:2,t:3,c:1,op:1},r:'협의체에서 보정률을 합의했어요. 대형 평형 쪽 1+1 요구가 조금 늘었어요.'},
+ {t:'원안대로 진행 — 일정 우선',e:{c:-4,t:-3,lit:1,m:-2},r:'원안을 고수해 일정을 지켰어요. 소송이 예고됐어요.',n:'appraise'}],
+e22:[
+ {t:'현금청산 원칙 고수',e:{m:3,lit:1,t:2,grow:.005},r:'원칙을 지켰어요. 일반분양 물량도 지켰지만 소송은 진행 중이에요.',n:'split'},
+ {t:'일부 입주권 부여로 합의',e:{grow:-.008,m:-2,c:2},r:'합의로 빠르게 정리했어요. 일반분양이 조금 줄었어요.'},
+ {t:'상가 조합원에 소형 평형 배정 절충',e:{grow:-.004,m:1,t:2,c:1},r:'상가 조합원에게 소형 평형을 주는 절충안이 통했어요.'}],
+e23:[
+ {t:'1+1 신청 모두 수용 — 법적 권리 존중',e:{op:5,c:4,t:2,lit:-1},r:'1+1 신청을 모두 받아들였어요. 분쟁은 없지만 일반분양 물량이 줄었어요.',n:'oneplus'},
+ {t:'1+1 소형을 60㎡ 이하로 제한',e:{op:2,c:-2,t:1},r:'1+1 소형 평형을 60㎡ 이하로 제한했어요. 대형 평형 소유주들이 불만이에요.'},
+ {t:'평형 재배분 설계 변경 — 일반분양 사수',e:{op:1,m:3,f:-3,grow:.008},r:'평형 구성을 바꿔 일반분양 물량을 지켰어요.'}],
+e24:[
+ {t:'분양신청 재공고 — 이탈자를 돌려세운다',e:{cash:-3,m:2,t:3},r:'재공고로 상당수가 다시 신청했어요.'},
+ {t:'청산금 대출로 즉시 지급 — 남은 사람끼리 간다',e:{cash:2,fin:60,m:-2,c:3},r:'대출로 청산금을 마련했어요. 이탈자 물량은 일반분양으로 돌릴 수 있어요.',n:'cashout'},
+ {t:'분담금 시뮬레이션 공개 설득',p:S=>.4+S.t/200,ok:{e:{cash:-2,t:4,c:2},r:'정확한 수치를 보여주자 불안이 줄었어요.'},ng:{e:{cash:3,t:-2},r:'설득이 통하지 않았어요.',n:'cashout'}}],
+e25:[
+ {t:'공제 항목 정밀 산정 이의신청',e:{m:2,f:-2,t:3,fl:'rrrCut'},r:'공사비·기부채납 공제를 반영해 예정액을 줄였어요.',n:'rrr'},
+ {t:'그대로 수용 — 사업 속도 유지',e:{c:-5,m:-1,k:-2},r:'이의 없이 받아들여 일정을 지켰어요. 조합원 분위기는 무거워요.',n:'rrr'},
+ {t:'타 조합과 제도 개선 연대',e:{m:3,t:3,c:2,k:2},r:'다른 조합과 연대해 목소리를 냈어요. 조합원들은 반겼지만 정치 활동이라는 말도 나와요.'}],
+e26:[
+ {t:'고금리 수용하고 바로 연장',e:{rate:2.5,fin:30,bridgeExt:12,t:1},r:'12개월 연장했어요. 이자는 무거워졌지만 사업은 흔들리지 않았어요.',n:'bridge'},
+ {t:'시공사 신용보강 요청',p:S=>.45+(S.b?(3-S.b.tier)*.15:0),ok:{e:{rate:.8,bridgeExt:12,cost:15},r:'시공사 보증으로 금리를 낮췄어요. 대신 공사비를 조금 양보했어요.'},ng:{e:{rate:3,fin:40,bridgeExt:12},r:'시공사가 거절해 고금리로 연장했어요.',n:'bridge'}},
+ {t:'대주단 교체 리파이낸싱',p:()=>.45,ok:{e:{rate:-.8,fin:20,bridgeExt:18},r:'다른 금융사로 갈아타 금리를 낮추고 만기도 늘렸어요.'},ng:{e:{rate:3.5,fin:50,bridgeExt:12,m:2},r:'갈아타기에 실패해 더 나쁜 조건이 됐어요.',n:'bridge'}}],
+e27:[
+ {t:'시공사 추가이주비 대여금 협상',e:{mloan:1,cost:20,mig:12},r:'시공사가 추가이주비를 빌려주기로 했어요. 이주가 빨라지지만 공사비에 녹아들어요.',n:'migloan'},
+ {t:'조합 사업비로 이주비 보조',e:{f:-8,mig:9,t:5},r:'조합 돈으로 이주를 도왔어요. 어르신들이 고마워해요.'},
+ {t:'개별 대출 알선만 — 원칙대로',e:{mig:5,t:-3,f:1,k:-2},r:'은행 몇 곳을 소개했어요. 돈은 아꼈지만 이주가 더뎌요.',n:'migloan'}],
+e28:[
+ {t:'이주지원금 추가 지급',e:{f:-7,mig:6,t:3},r:'지원금을 주고 농성을 풀었어요.'},
+ {t:'명도소송·강제집행 — 일정 사수',e:{mig:8,t:-4,k:3,lit:1,f:4},r:'강제집행으로 정리했어요. 돈은 아꼈지만 언론이 비판적이에요.',n:'tenant'},
+ {t:'구청 중재 요청',e:{m:2,mig:6,f:-3,t:1},r:'구청 중재로 합의점을 찾았어요.'}],
+e29:[
+ {t:'대토 부지 제공 합의',e:{grow:-.006,mig:6,m:1,t:2},r:'단지 한켠에 대토 부지를 주기로 했어요. 세대가 조금 줄었어요.'},
+ {t:'보상금 증액',e:{f:-12,mig:6,m:-1},r:'보상금을 올려 빠르게 합의했어요.'},
+ {t:'강제집행 — 알박기에 원칙 대응',e:{mig:6,t:-5,k:3,c:2,f:5},r:'강제집행으로 정리했어요. 일부 조합원은 박수를 쳤지만 여론은 싸늘해요.',n:'religion'}],
+e30:[
+ {t:'감리업체 교체·전면 재조사',e:{m:3,f:-5,t:4,k:-4},r:'철저히 재조사하고 재개했어요.',n:'asbestos'},
+ {t:'보완 조치만 하고 즉시 재개 요청',p:()=>.6,ok:{e:{m:-2,f:1},r:'구청이 재개를 허락했어요. 시간을 크게 아꼈어요.'},ng:{e:{m:4,t:-5,k:6},r:'구청이 거부했어요. 언론까지 붙었어요.',n:'asbestos'}},
+ {t:'주민 설명회·건강검진 지원',e:{m:2,f:-3,t:6},r:'인근 주민에게 건강검진을 지원하며 신뢰를 회복했어요.'}],
+e31:[
+ {t:'금리 인상 수용 — 내 재산은 지킨다',e:{rate:.8,t:1},r:'금리를 올려주고 보증은 피했어요.',n:'pf'},
+ {t:'개인 연대보증 서명 — 금리를 지킨다',e:{t:4,k:6,fl:'guarantee',rate:-.2},r:'개인 보증을 섰어요. 조합원들은 감동했지만 잘못되면 내 재산이 걸려요.'},
+ {t:'HUG 보증으로 대체',p:()=>.55,ok:{e:{rate:-.3,f:-6},r:'HUG 보증으로 금리를 낮췄어요.'},ng:{e:{rate:1,m:2,f:-3},r:'보증 심사에서 떨어졌어요.'}}],
+e32:[
+ {t:'심사가 수용 — 청약 흥행 확보',e:{price:-5,m:-1,buzz:6},r:'심사가를 받아들였어요. 싼 분양가에 청약 열기는 뜨거울 거예요.',n:'hug'},
+ {t:'후분양 전환 — 제값 받는다',e:{price:1,fin:120,m:3,fl:'post'},r:'후분양으로 바꿨어요. 공사비를 대출로 버텨야 해요.'},
+ {t:'마감재 상향 후 재심사',p:()=>.5,ok:{e:{price:-1,cost:20,buzz:2},r:'재심사에서 분양가를 일부 회복했어요.'},ng:{e:{price:-5,m:2,cost:20},r:'재심사도 소용없었어요.',n:'hug'}}],
+e33:[
+ {t:'할인분양으로 즉시 털기',e:{sellAll:.97,price:-3,fin:-30},r:'10% 할인으로 남은 물량을 모두 팔고 이자 부담을 덜었어요.'},
+ {t:'잔여 세대 추가 마케팅',e:{f:-12,sellAdd:.06},r:'추가 마케팅으로 계약률을 끌어올렸어요.'},
+ {t:'준공 후까지 버티기 — 제값에 판다',e:{sellAdd:.04,fin:50,price:.8},r:'시장 회복을 기다리기로 했어요. 이자는 쌓이지만 가격은 지켜요.'}],
+e34:[
+ {t:'한국부동산원 공사비 검증 신청',e:{m:2,fl:'verify'},r:'검증을 신청했어요. 시간은 들지만 협상 근거가 생겨요.',n:'costup'},
+ {t:'바로 협상 테이블로 — 현장을 빨리 돌린다',e:{m:-1,t:-1},r:'곧바로 협상에 들어가요.',n:'costup'},
+ {t:'유치권 부존재 소송 + 협상 병행',e:{m:3,lit:1,t:3,c:2,fl:'verify'},r:'소송을 걸고 협상을 병행해요. 조합원들은 강경 대응을 반겨요.',n:'costup'}],
+e35:[
+ {t:'정면 돌파 — 총회 표 대결',p:S=>S.t>=75?1:(S.t-15)/60,ok:{e:{t:5,c:3,fl:'survived'},r:'해임안이 부결됐어요. 오히려 리더십이 단단해졌어요.'},ng:{e:{oust:1},r:'해임안이 가결됐어요.',n:'oust'}},
+ {t:'공사비 내역 공개·사과',p:S=>(S.t-5)/60,ok:{e:{t:3,k:-4,f:-1,fl:'survived'},r:'내역을 공개하자 해임총회가 정족수 미달로 무산됐어요.'},ng:{e:{oust:1},r:'공개도 소용없었어요. 해임안이 가결됐어요.',n:'oust'}},
+ {t:'가처분 소송으로 총회 저지',p:S=>.4+S.t/180,ok:{e:{m:2,t:-2,lit:1,fl:'survived'},r:'법원이 총회 소집 절차 하자를 인정했어요.'},ng:{e:{oust:1},r:'가처분이 기각되고 해임안이 가결됐어요.',n:'oust'}}],
+e36:[
+ {t:'입주민과 하자 전수조사 TF',e:{t:5,m:1,f:-2,defect:-1},r:'입주민과 함께 TF를 꾸렸어요.',n:'defect'},
+ {t:'시공사 책임 원칙 — 조합 돈은 안 쓴다',e:{t:-2,defect:1,f:2,m:-1},r:'시공사 책임이라고 못 박았어요. 조합 돈은 아꼈지만 입주민은 답답해해요.',n:'defect'},
+ {t:'외부 하자진단업체 투입',e:{f:-4,t:2,defect:-1,k:-2},r:'전문 업체로 객관적 진단을 받았어요.'}],
+e37:[
+ {t:'임시사용승인 — 입주부터 시킨다',e:{m:-1,fl:'tempUse',t:2,k:2},r:'임시사용승인을 받아 입주를 시작했어요. 등기는 뒤로 밀려요.',n:'tempuse'},
+ {t:'기반시설 야간 돌관공사',e:{f:-6,m:-1,t:1},r:'돈을 들여 기반시설을 서둘러 끝냈어요.'},
+ {t:'구청장 면담으로 일괄 준공 요청',p:S=>.4+S.t/200-(S.flags.guOff?.2:0),ok:{e:{t:3,m:-1},r:'구청장이 조건부 준공을 받아들였어요.'},ng:{e:{m:3,t:-3},r:'구청장이 원칙을 고수했어요. 3개월 지연이에요.'}}],
+e38:[
+ {t:'상세 내역 공개·분할 납부 허용',e:{t:4,c:2,fin:15},r:'내역을 공개하고 분할 납부를 허용했어요. 이자는 조합이 떠안아요.',n:'extra'},
+ {t:'상가 매각 대금 조기 반영',e:{f:15,t:2,price:-.5},r:'상가를 서둘러 팔아 반영했어요. 제값보다는 조금 싸게 팔았어요.'},
+ {t:'통지 강행 — 정산은 정확해야 한다',e:{t:-5,c:-3,k:-4,f:3},r:'원칙대로 통지했어요. 회계는 깨끗하지만 입주 거부 현수막이 걸렸어요.',n:'extra'}],
+e39:[
+ {t:'잔여 소송 일괄 합의',e:{f:-10,m:-2,t:4},r:'합의금으로 소송을 정리했어요. 이전고시가 가능해졌어요.'},
+ {t:'판결까지 기다리기 — 합의금 0원',e:{m:4,t:-2,f:6,fl:'deedDelay'},r:'판결을 기다리기로 했어요. 돈은 아꼈지만 입주민 불만이 커요.',n:'deed'},
+ {t:'부분 이전고시 신청',p:()=>.55,ok:{e:{t:2},r:'소송 필지를 뺀 부분 이전고시가 승인됐어요.'},ng:{e:{m:5,t:-3,fl:'deedDelay'},r:'부분 이전고시가 반려됐어요.',n:'deed'}}],
+e40:[
+ {t:'즉시 해산총회·청산금 배분',e:{t:5,k:-5,lit:1},r:'해산총회를 열고 남은 돈을 배분했어요. 남은 소송은 청산인이 떠안아요.',n:'clear'},
+ {t:'소송 정리 후 깔끔하게 해산',e:{m:3,t:-1,lit:-2,k:-2},r:'남은 소송을 마저 정리하고 해산하기로 했어요.',n:'dissolve'},
+ {t:'청산인 보수 현실화 — 책임 있게 마무리',e:{k:5,t:-2,f:-3,lit:-2,m:-1},r:'청산인 보수를 올리고 전문 인력을 붙였어요. 비대위는 "급여 잔치"라고 비판해요.',n:'dissolve'}]
+};
+const FCH={
+f_board:[{t:'인상 수용 — 이사회 사기 진작',e:{f:-.5,k:3,m:-1,c:1}},{t:'총회 안건으로 상정',e:{t:3,m:1}},{t:'동결 — 비용 절감',e:{t:1,f:.3,m:1,c:-1}}],
+f_tube:[{t:'반박 자료 배포',e:{t:3,c:1,f:-.4,k:1}},{t:'인터뷰 출연',p:S=>.4+S.t/200,ok:{e:{t:5,buzz:3},r:'차분한 설명으로 반응을 뒤집었어요.'},ng:{e:{t:-4},r:'말실수가 짤로 돌아요.'}},{t:'무대응 — 일에 집중',e:{c:-2,m:-1}}],
+f_rateup:[{t:'고정금리 전환 (수수료 부담)',e:{fin:25,rate:.05},n:'rate_up'},{t:'변동금리 유지 (수수료 0원)',e:{rate:.35},n:'rate_up'}],
+f_ratedn:[{t:'여유자금으로 조기 상환',e:{f:-3,rate:-.4},n:'rate_dn'},{t:'홍보에 활용해 분위기 띄우기',e:{buzz:4,rate:-.25,c:1},n:'rate_dn'}],
+f_audit:[{t:'증빙 보완·전부 공개',e:{k:-6,t:2,f:-.5,c:-1}},{t:'담당 직원 문책으로 빠르게 정리',e:{k:-3,t:-1,m:-1}},{t:'감사 범위 축소 요청',e:{k:8,f:.5,m:-1},n:'scandal'}],
+f_info:[{t:'임시 직원 채용',e:{f:-.5,t:2,k:-3}},{t:'온라인 공개 게시판',e:{t:4,k:-3,f:-1,m:1}},{t:'중요 건만 우선 처리',e:{k:6,t:-2,m:-1,f:.3},n:'disclose'}],
+f_lawyer:[{t:'대형 로펌 — 소송 승률 최우선',e:{f:-3,lawyer:2,lit:-2,t:1}},{t:'정비사업 전문 부티크',e:{f:-1.5,lawyer:1,lit:-1}},{t:'건별 선임 — 고정비 0원',e:{f:.5}}],
+f_staff:[{t:'즉시 고발·공개',e:{t:3,k:-5,c:-2},n:'scandal'},{t:'조용히 퇴사·변제 처리',e:{k:5,f:1,t:1}},{t:'내부 조사 후 판단',e:{m:1,k:-2}}],
+f_elder:[{t:'직접 찾아가기',e:{t:4,c:2,m:1}},{t:'직원 파견',e:{t:1,c:1}},{t:'단체 설명회로 대체',e:{c:1,t:-1,m:-1}}],
+f_reporter:[{t:'인터뷰 응하기',p:S=>.5+S.t/200,ok:{e:{t:4,buzz:3},r:'"말 잘하더라"는 소리를 들었어요.',n:'good'},ng:{e:{t:-4},r:'비대위 인터뷰가 같이 나갔어요.'}},{t:'서면 답변만',e:{t:1,k:-1}}],
+f_neighbor:[{t:'공동 협의체 제안',e:{t:2,m:-1,c:-1}},{t:'맞민원으로 견제',e:{k:3,m:-1,c:2}},{t:'무시하고 우리 일정대로',e:{m:1,f:.3}}],
+f_broker:[{t:'조합원 안내문 발송',e:{t:2,f:-.2}},{t:'해제 요청 민원',e:{m:1,c:2,k:1}}],
+f_tax:[{t:'일정 단축 약속',e:{c:3,m:-1,t:-2}},{t:'세무 상담 지원',e:{f:-.4,t:3}}],
+f_policy:[{t:'완화안 맞춰 계획 수정',e:{m:2,grow:.008,c:1}},{t:'현행 계획 유지 — 흔들리지 않는다',e:{m:-1,t:1}}],
+f_storm_old:[{t:'긴급 복구비 지원',e:{f:-.6,t:4}},{t:'재건축 필요성 홍보 기회로',e:{c:4,t:-2}}],
+f_storm_new:[{t:'안전점검 후 재개',e:{m:1,t:2}},{t:'보험 처리 다툼 — 비용 회수',e:{lit:1,m:1,f:2}}],
+f_evote:[{t:'전자투표 도입',e:{f:-1,t:2,c:2,fl:'evote'}},{t:'기존 방식 유지 — 고령층 배려',e:{t:1,c:-1}}],
+f_present:[{t:'반송',e:{t:2,k:-2}},{t:'직원들과 나누기 — 사기 진작',e:{k:4,m:-1}},{t:'경로당에 기부',e:{t:3,k:1}}],
+f_school:[{t:'안전요원 배치',e:{f:-.8,t:3}},{t:'통행 시간 제한',e:{m:1,t:2}},{t:'법적 기준 준수로 충분',e:{t:-2,f:.3,m:-1}}],
+f_parking:[{t:'임시 주차장 임차',e:{f:-.6,c:2,t:2}},{t:'"재건축하면 해결" 홍보',e:{c:3,t:-1}}],
+f_noise:[{t:'방음벽 보강',e:{f:-1.5,t:3}},{t:'작업시간 단축',e:{m:1,t:2}},{t:'민원 보상금 지급',e:{f:-1,t:1,m:-1}}],
+f_steel:[{t:'자재 선구매 자금 지원',e:{f:-6,cost:-8}},{t:'계약대로 처리',e:{cost:S=>S.flags.escFixed?6:18,f:1}}],
+f_strike:[{t:'대체 수급처 확보(웃돈)',e:{cost:8,m:1}},{t:'파업 종료 대기',e:{m:3,f:.5},n:'strike'}],
+f_accident:[{t:'전면 작업중지·안전점검',e:{m:2,t:3,k:-2}},{t:'부분 작업 유지 — 공기 사수',e:{m:-1,k:4,t:-3}}],
+f_hot:[{t:'분양가 소폭 상향',e:{price:1.5,buzz:-2}},{t:'분양 일정 앞당기기',e:{m:-1,buzz:3}}],
+f_brand:[{t:'새 브랜드 적용',e:{cost:15,price:1.2,c:2}},{t:'기존 브랜드 유지',e:{f:.3,t:1}}],
+f_finish:[{t:'자재 검수단 구성',e:{t:3,f:-.6,defect:-1}},{t:'시공사 해명만 공유',e:{t:-2,defect:1,m:-1}}],
+f_name:[{t:'브랜드+지명+한강 조합',e:{buzz:3,c:-1}},{t:'조합원 투표',e:{t:3,m:1}}],
+f_salary:[{t:'연봉 30% 자진 삭감',e:{t:5,c:2,f:.3}},{t:'총회 의결 사항이라 해명',e:{t:-2,k:-1}}],
+f_lottery:[{t:'금융결제원 전산추첨',e:{t:4,f:-.3}},{t:'권리가액 순 우선배정',e:{c:-2,t:-1,price:.3,op:-1}}],
+f_relic:[{t:'발굴조사 협조',e:{m:3,t:3}},{t:'신속 처리 요청',p:()=>.55,ok:{e:{},r:'소규모로 끝났어요.'},ng:{e:{m:4,t:-2},r:'정밀조사로 확대됐어요.'}}],
+f_tree:[{t:'중앙광장에 이식 보존',e:{f:-.8,t:3,buzz:1}},{t:'법정 보상 후 벌목',e:{t:-2,f:.2,m:-1}}],
+f_cat:[{t:'구조·입양 지원',e:{f:-.2,t:4}},{t:'구청에 위임',e:{m:-1}}],
+f_vip:[{t:'정중히 거절',e:{t:2,m:1}},{t:'공개 입찰 참여만 안내',e:{k:-1}},{t:'받아들임 — 인허가 우군 확보',e:{k:15,m:-3}}],
+f_office:[{t:'저렴한 곳으로 이전',e:{f:.5,t:-1}},{t:'그대로 계약',e:{f:-.6}}]
+};
+for(const k in CH)EV[k].ch=CH[k];
+FILL.forEach(f=>{if(FCH[f.id])f.ch=FCH[f.id]});
+
+/* 결과 분석용: 장기 영향 플래그 설명 */
+const FLAGNOTE={sintong:'신통기획 단지라 이후 인허가 심사에서 유리해요.',guOff:'구청과 관계가 틀어져 준공 협의 때 불리할 수 있어요.',annex:'편입 필지 소유자들의 요구가 이어질 수 있어요.',dong105:'동별 과반 요건을 채웠어요.',storeDeal:'상가 독립정산으로 상가 손실이 아파트로 넘어오지 않아요.',goodBid:'1군 건설사가 입찰에 참여할 거예요.',noBid:'경쟁이 없어 시공사 후보가 줄어요.',banOne:'적발된 건설사는 입찰에서 빠져요.',escFixed:'물가변동은 5% 초과분만 반영돼 착공 후 증액 협상에서 유리해요.',escAll:'물가변동 100% 조합 부담 — 착공 후 공사비 증액 요구가 커져요.',solo:'단독 시공 브랜드를 지켰어요.',consort:'컨소시엄이라 브랜드 프리미엄이 약해요.',replace:'시공사를 다시 뽑아요. 기존 대여금은 고금리 위약 차입금으로 바뀌어요.',lowRise:'층수가 낮아져 랜드마크 효과는 줄어요.',rrrCut:'재초환 부담이 줄었어요.',guarantee:'조합장 개인 연대보증 — PF가 흔들리면 개인 재산이 걸려요.',post:'후분양이라 준공까지 PF 이자를 버텨야 해요.',verify:'검증 자료가 있어 증액 협상에서 유리해요.',survived:'해임 위기를 넘겼어요.',tempUse:'임시사용 상태라 등기가 늦어질 수 있어요.',deedDelay:'등기 지연이 이어져 엔딩에 영향을 줘요.',voteClean:'결의서 검수가 깨끗해 총회 무효 소송에 강해요.'};
+
 /* ================= 엔진 ================= */
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -582,7 +794,7 @@ function calc(s){
  const incMem=memU*mp84, incGen=genU*gp84*(s.sellExp+(1-s.sellExp)*.8), incRent=rentU*z.price*.3*34/1e4;
  const inc=incMem+incGen+incRent;
  const other=s.X+s.donate+s.spent;
- const fin=Math.max(s.finCost,s.finEst);
+ const fin=Math.max(s.finCost,s.finEst)+(s.finX||0);
  const cashPay=z.units*s.cash/100*s.pv*1.05;
  const pvTot=memBase*s.pv;
  const ratio=(inc-build-other-fin-cashPay)/pvTot*100;
@@ -643,15 +855,16 @@ function applyFx(s,e){
  if(e.cash!=null)s.cash=clamp(s.cash+g('cash'),1,20);
  if(e.op!=null)s.op1=clamp(s.op1+g('op'),0,20);
  if(e.donate!=null)s.donate+=g('donate')*Math.sqrt(s.z.units/2000);
- if(e.fin!=null)s.finCost+=g('fin')*Math.sqrt(s.z.units/2000);
+ if(e.fin!=null)s.finX=(s.finX||0)+g('fin')*Math.sqrt(s.z.units/2000);
  if(e.rate!=null){if(s.debt.pf>0)s.rates.pf=Math.max(1,s.rates.pf+g('rate'));else if(s.debt.bridge>0)s.rates.bridge=Math.max(1,s.rates.bridge+g('rate'));else s.base=Math.max(.5,s.base+g('rate')*.5)}
  if(e.buzz!=null)s.buzz+=g('buzz');
  if(e.mig!=null)s.mig=clamp(s.mig+g('mig'),0,100);
- if(e.lit!=null)s.lit+=g('lit');
+ if(e.lit!=null)s.lit=Math.max(0,s.lit+g('lit'));
  if(e.defect!=null)s.defect+=g('defect');
  if(e.fee!=null)s.fee=Math.max(0,s.fee+g('fee'));
  if(e.commCut){s.commCost*=1-e.commCut;s.commPrem*=1-e.commCut}
  if(e.loanCut){s.loanLimit*=1-e.loanCut}
+ if(e.loanUp){s.loanLimit*=1+e.loanUp}
  if(e.bridgeExt){s.bridgeDue=s.mon+e.bridgeExt;s.bExt++}
  if(e.mloan){const a=Math.round(s.z.units*.06);s.debt.mig+=a}
  if(e.sellAll)s.sellExp=Math.max(s.sellExp,e.sellAll);
@@ -660,29 +873,52 @@ function applyFx(s,e){
  if(e.oust)s.oust=1;
  if(e.fl)[].concat(e.fl).forEach(f=>s.flags[f]=(s.flags[f]||0)+1);
 }
-function diffBadges(a,b){
- const out=[];const add=(txt,good)=>out.push(`<span class="bd ${good==null?'nu':good?'gd':'bdx'}">${txt}</span>`);
+function diffBadges(a,b){return diffList(a,b).map(bdg).join('')}
+const bdg=x=>`<span class="bd ${x.good==null?'nu':x.good?'gd':'bdx'}">${x.txt}</span>`;
+function diffList(a,b){
+ const out=[];const add=(txt,good,dim)=>out.push({txt,good,dim});
  const sg=x=>(x>0?'+':'')+x;
- const dc=Math.round(b.c-a.c);if(dc)add(`동의율 ${sg(dc)}%p`,dc>0);
- const dt=Math.round(b.t-a.t);if(dt)add(`신뢰도 ${sg(dt)}`,dt>0);
- const dk=Math.round(b.k-a.k);if(dk)add(`감사위험 ${sg(dk)}`,dk<0);
- const dm=Math.round(b.mon-a.mon);if(dm>0)add(`사업기간 +${dm}개월 지연`,false);else if(dm<0)add(`사업기간 ${-dm}개월 단축`,true);
- const df=b.fund-a.fund;if(Math.abs(df)>=.1)add(`운영자금 ${df>0?'+':''}${eok(df)}`,df>0);
- const dco=Math.round(b.cost-a.cost);if(dco)add(`공사비 평당 ${sg(dco)}만`,dco<0);
- const dp=(b.price/a.price-1)*100;if(Math.abs(dp)>=.2)add(`일반분양가 ${dp>0?'+':''}${f1(dp)}%`,dp>0);
- const du=b.newU-a.newU;if(du)add(`신축 ${sg(du)}세대`,du>0);
- const dr=b.ratio-a.ratio;if(Math.abs(dr)>=.05)add(`비례율 ${dr>0?'+':''}${f1(dr)}%p`,dr>0);
+ const dc=Math.round(b.c-a.c);if(dc)add(`동의율 ${sg(dc)}%p`,dc>0,'c');
+ const dt=Math.round(b.t-a.t);if(dt)add(`신뢰도 ${sg(dt)}`,dt>0,'t');
+ const dk=Math.round(b.k-a.k);if(dk)add(`감사위험 ${sg(dk)}`,dk<0,'k');
+ const dm=Math.round(b.mon-a.mon);if(dm>0)add(`사업기간 +${dm}개월 지연`,false,'m');else if(dm<0)add(`사업기간 ${-dm}개월 단축`,true,'m');
+ const df=b.fund-a.fund;if(Math.abs(df)>=.1)add(`운영자금 ${df>0?'+':''}${eok(df)}`,df>0,'f');
+ const dco=Math.round(b.cost-a.cost);if(dco)add(`공사비 평당 ${sg(dco)}만`,dco<0,'r');
+ const dp=(b.price/a.price-1)*100;if(Math.abs(dp)>=.2)add(`일반분양가 ${dp>0?'+':''}${f1(dp)}%`,dp>0,'r');
+ const du=b.newU-a.newU;if(du)add(`신축 ${sg(du)}세대`,du>0,'r');
+ const dr=b.ratio-a.ratio;if(Math.abs(dr)>=.05)add(`비례율 ${dr>0?'+':''}${f1(dr)}%p`,dr>0,'r');
  const d0=a.d84,d1=b.d84,dd=d1-d0;
  if(Math.abs(dd)>=.0005){
   if(d0<=0&&d1<=0)add(`84㎡ 환급 ${dd<0?'+':'-'}${man(dd)}`,dd<0);
   else if(d0>0&&d1>0)add(`84㎡ 분담금 ${dd>0?'+':'-'}${man(dd)}`,dd<0);
   else add(d1<=0?`84㎡ 환급 전환 (${man(-d1)})`:`84㎡ 분담금 전환 (${man(d1)})`,d1<=0);
  }
- const dD=b.debt-a.debt;if(Math.abs(dD)>=1)add(`총부채 ${dD>0?'+':''}${eok(dD)}`,dD<0);
- const dR=b.rate-a.rate;if(Math.abs(dR)>=.05)add(`대출금리 ${dR>0?'+':''}${f1(dR)}%p`,dR<0);
- const dg=Math.round(b.mig-a.mig);if(dg)add(`이주율 ${sg(dg)}%p`,dg>0);
- const dfe=b.fee-a.fee;if(Math.abs(dfe)>=.1)add(`입주 후 월 관리비 ${dfe>0?'+':''}${f1(dfe)}만`,dfe<0);
- return out.join('');
+ const dD=b.debt-a.debt;if(Math.abs(dD)>=1)add(`총부채 ${dD>0?'+':''}${eok(dD)}`,dD<0,'f');
+ const dR=b.rate-a.rate;if(Math.abs(dR)>=.05)add(`대출금리 ${dR>0?'+':''}${f1(dR)}%p`,dR<0,'r');
+ const dg=Math.round(b.mig-a.mig);if(dg)add(`이주율 ${sg(dg)}%p`,dg>0,'m');
+ const dfe=b.fee-a.fee;if(Math.abs(dfe)>=.1)add(`입주 후 월 관리비 ${dfe>0?'+':''}${f1(dfe)}만`,dfe<0,'c');
+ return out;
+}
+function pureFx(pre,e){const s2=bind(JSON.parse(JSON.stringify(pre)));s2.mDelta=0;const a=snap(s2);applyFx(s2,e);s2.mon+=s2.mDelta||0;return diffList(a,snap(s2))}
+const STYLE={c:'민심형',t:'신뢰형',k:'청렴형',f:'자금 절약형',r:'사업성형',m:'속도형'};
+let ANA=null;
+function analysis(){
+ if(!ANA)return '';const {ev,c,win,p,pre,flags0,out}=ANA;ANA=null;
+ const L=pureFx(pre,out.e||{});const good=L.filter(x=>x.good),bad=L.filter(x=>x.good===false);
+ const dims=[...new Set(good.map(x=>x.dim))].map(d=>STYLE[d]).filter(Boolean);if(c.p)dims.unshift('모험형');
+ let h=`<div class="ana"><div class="an-h">결과 분석</div>`;
+ if(dims.length)h+=`<div class="an-st">${dims.slice(0,3).map(x=>`<span>${x}</span>`).join('')}</div>`;
+ h+=`<div class="an-r"><i>얻은 것</i><div>${good.length?good.map(bdg).join(''):'<span class="bd nu">뚜렷한 이득 없음</span>'}</div></div>`;
+ h+=`<div class="an-r"><i>치른 대가</i><div>${bad.length?bad.map(bdg).join(''):'<span class="bd nu">뚜렷한 손해 없음</span>'}</div></div>`;
+ if(c.p)h+=`<div class="an-luck ${win?'gd':'bdx'}">${win?`성공 확률 ${Math.round(p*100)}%짜리 승부가 통했어요.`:`성공 확률이 ${Math.round(p*100)}%였는데 ${Math.round((1-p)*100)}%의 불운이 걸렸어요.`}</div>`;
+ const ai=V(ev.ai);if(ai)h+=`<div class="an-x"><i>전문가 해설</i>${esc(ai)}</div>`;
+ const nf=Object.keys(S.flags).filter(f=>!flags0[f]&&FLAGNOTE[f]);if(nf.length)h+=`<div class="an-x"><i>나중에 영향</i>${nf.map(f=>esc(FLAGNOTE[f])).join('<br>')}</div>`;
+ const others=ev.ch.filter(o=>o!==c&&(!o.req||o.req(pre)));
+ if(others.length){h+=`<details class="an-o"><summary>다른 선택을 했다면</summary>`+others.map(o=>{let body;
+  if(o.p){const pp=clamp(typeof o.p==='function'?o.p(pre):o.p,.03,1);body=`<span class="pr">성공 확률 ${Math.round(pp*100)}%</span><span class="pvl">성공 시</span>${pureFx(pre,o.ok.e).map(bdg).join('')||'<span class="bd nu">변화 없음</span>'}<span class="pvl">실패 시</span>${pureFx(pre,o.ng.e).map(bdg).join('')||'<span class="bd nu">변화 없음</span>'}`}
+  else body=pureFx(pre,o.e||{}).map(bdg).join('')||'<span class="bd nu">큰 변화 없음</span>';
+  return `<div class="an-oi"><b>${esc(o.t)}</b><div class="pv">${body}</div></div>`}).join('')+`</details>`}
+ return h+'</div>';
 }
 function previewFx(e,base){const s2=bind(JSON.parse(JSON.stringify(S)));const a=snap(s2);applyFx(s2,e);if(s2.mDelta){s2.mon+=s2.mDelta}return diffBadges(a,snap(s2))}
 
@@ -790,8 +1026,9 @@ function showEvent(ev,id){
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(ev,ev.ch[+b.dataset.i]));
 }
 function choose(ev,c){
- const a=snap(S);let out=c,okTxt='';
- if(c.p){const p0=V(c.p),p=p0>=1?1:clamp(p0,.03,.97);const win=Math.random()<p;out=win?c.ok:c.ng;okTxt=win?'<span class="okb">성공</span>':'<span class="ngb">실패</span>'}
+ const a=snap(S);let out=c,okTxt='',win=true,p=1;const pre=JSON.parse(JSON.stringify(S)),flags0={...S.flags};
+ if(c.p){const p0=V(c.p);p=p0>=1?1:clamp(p0,.03,.97);win=Math.random()<p;out=win?c.ok:c.ng;okTxt=win?'<span class="okb">성공</span>':'<span class="ngb">실패</span>'}
+ ANA={ev,c,win,p,pre:bind(pre),flags0,out};
  S.mDelta=0;applyFx(S,out.e);
  const md=S.mDelta||0;S.mDelta=0;
  resolveSide();
@@ -814,7 +1051,8 @@ function finishTurn(a,html,newsKey,md,noBase){
  let nh='';
  if(newsKey){const n=publish(newsKey);if(n)nh=`<button class="nwb" id="nwb"><i>📰 ${esc(n.o)}</i>${esc(n.h)}</button>`}
  const badges=diffBadges(a,snap(S));
- $('#panel').innerHTML=`<div class="who">결과 · ${ym(S.mon)}</div>${html}<div class="bdg">${badges||'<span class="bd nu">큰 변화 없음</span>'}</div>${nh}<button class="btn p wide" id="goN">다음</button>`;
+ const an=analysis();
+ $('#panel').innerHTML=`<div class="who">결과 · ${ym(S.mon)}</div>${html}<div class="bdg">${badges||'<span class="bd nu">큰 변화 없음</span>'}</div>${nh}${an}<button class="btn p wide" id="goN">다음</button>`;
  if(nh)$('#nwb').onclick=()=>article(S.news[0]);
  $('#goN').onclick=()=>{if(checkFail())return;advance()};
  renderTop();save();
@@ -866,7 +1104,7 @@ const GATES=[
   {t:'본계약 총회 상정',p:S=>.45+S.t/140,ok:{e:{t:2},r:'본계약이 가결됐어요. 이제 사업시행인가로 가요.',n:'good'},ng:{e:{m:2,t:-3},r:'부결됐어요. 계약 조건을 손봐 다시 올려야 해요.'}},
   {t:'설명회 먼저 열기',e:{m:1,t:4},r:'설명회로 분위기를 다졌어요.',retry:1}]},
  {who:'구청 건축과',title:'사업시행계획인가',text:'건축심의, 영향평가, 커뮤니티 설계를 반영한 사업시행계획을 구청에 제출해요.',ch:[
-  {t:'인가 신청',p:S=>.5+S.t/200-S.lit*.03+(S.flags.sintong?.1:0),ok:{e:{},r:'사업시행인가 고시! 이제 관리처분으로 가요.',n:'sihaeng_ok'},ng:{e:{m:4},r:'보완 요구가 쏟아졌어요.'}},
+  {t:'인가 신청',p:S=>.5+S.t/200-S.lit*.03+(S.flags.sintong?.1:0)-(S.flags.guOff?.1:0),ok:{e:{},r:'사업시행인가 고시! 이제 관리처분으로 가요.',n:'sihaeng_ok'},ng:{e:{m:4},r:'보완 요구가 쏟아졌어요.'}},
   {t:'구청장 면담 후 신청',p:S=>.65+S.t/250-S.lit*.03,ok:{e:{donate:40},r:'구청장 면담 후 인가가 났어요. 소소한 공공기여를 약속했어요.',n:'sihaeng_ok'},ng:{e:{m:3,donate:40},r:'면담에도 보완 요구가 나왔어요.'}}]},
  {who:'관리처분 총회',title:'관리처분계획 총회',text:S=>{const c=calc(S);return `추정 비례율 ${f1(c.ratio)}%, 84㎡ ${dText(c.d84)}. 조합원 과반 찬성과 구청 인가가 필요해요.`},ch:[
   {t:'총회 상정',p:S=>.3+S.t/130+(calc(S).ratio-90)/120,ok:{e:{},r:'관리처분계획이 가결되고 인가가 났어요!',n:'kwan_ok'},ng:{e:{m:3,t:-3},r:'부결됐어요. 계획을 손봐 재상정해야 해요.'}},
@@ -887,8 +1125,9 @@ function showGate(){
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>gateChoose(g.ch[+b.dataset.i]));
 }
 function gateChoose(c){
- const a=snap(S);let out=c,win=true,okTxt='';
- if(c.p){const p=clamp(V(c.p),.02,.97);win=Math.random()<p;out=win?c.ok:c.ng;okTxt=win?'<span class="okb">통과</span>':'<span class="ngb">실패</span>'}
+ const a=snap(S);let out=c,win=true,okTxt='',p=1;const pre=JSON.parse(JSON.stringify(S)),flags0={...S.flags};
+ if(c.p){p=clamp(V(c.p),.02,.97);win=Math.random()<p;out=win?c.ok:c.ng;okTxt=win?'<span class="okb">통과</span>':'<span class="ngb">실패</span>'}
+ {const g=GATES[S.stage];ANA={ev:{ai:'인가·총회는 동의율, 신뢰도, 그동안의 선택이 쌓여 확률이 정해져요. 떨어지면 몇 달을 잃고, 4번 떨어지면 사업이 멈춰요.',ch:g.ch},c,win,p,pre:bind(pre),flags0,out}}
  S.mDelta=0;applyFx(S,out.e);const md=S.mDelta||0;S.mDelta=0;
  const n=out.n||c.n;
  if(c.retry){S.queue.splice(S.qi+1,0,'F','GATE');return finishTurn(a,`<p class="tx">${esc(c.r)}</p>`,n,md)}
@@ -934,7 +1173,7 @@ function showBridge(){
  const ev={who:'조합 재무팀',title:`브릿지론 ${A.toLocaleString()}억 조달`,text:`사업시행인가 전후로 현금청산·용역비를 치를 브릿지론이 필요해요. 만기 안에 관리처분인가를 받아 본PF로 갈아타야 해요. 만기를 넘기면 연장 수수료와 고금리가 붙어요.`,ai:'금리가 낮을수록 만기가 짧아요. 사업 속도에 자신 있으면 짧은 만기가 유리해요.',ch:offers.map((o,i)=>({t:`${o.n} · 연 ${f1(o.r)}% · 만기 ${o.mat}개월 · 수수료 ${o.fee}%`,e:{},r:`${o.n}과 브릿지론 약정을 맺었어요. 만기는 ${ym(S.mon+o.mat)}예요.`,_o:o,_i:i}))};
  showEvent(ev,'BRIDGE');
  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const ch=ev.ch[+b.dataset.i],o=ch._o,a=snap(S);
-  S.debt.bridge=A;S.rates.bridge=o.r;S.bridgeDue=S.mon+o.mat;S.finCost+=A*o.fee/100;S.fund+=40;S.bOffer=ch._i;
+  S.debt.bridge=A;S.rates.bridge=o.r;S.bridgeDue=S.mon+o.mat;S.finX=(S.finX||0)+A*o.fee/100;S.fund+=40;S.bOffer=ch._i;
   if(S.debt.op>0){/* 유지 */}
   finishTurn(a,`<p class="tx">${ch.r}</p>`,null,0)});
 }
