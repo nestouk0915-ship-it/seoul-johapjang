@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="서울 조합장">
+<meta name="theme-color" content="#0a0f1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>나는야 서울 조합장</title>
+<meta name="claude:search" content="서울을 배경으로 재건축 조합장이 되어 정비구역 지정부터 조합 설립, 시공사 선정, 관리처분, 이주·철거, 분양, 청산까지 직접 결정하는 가로모드 시뮬레이션 게임. 사건 카드마다 선택지를 고르고 AI 비서 분석을 참고하며 동의율, 신뢰도, 비례율, 운영자금, 감사위험을 관리한다. 한강변과 노후 단지가 변해가는 도시 풍경이 그려지고, 16가지 엔딩과 15개 업적이 있다.">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1d;--pn:rgba(13,19,34,.94);--ln:rgba(255,255,255,.09);--tx:#eef2f8;--sub:#9aa7bd;--acc:#5aa9ff;--good:#3fd08f;--bad:#ff6170;--warn:#ffb84d;--gold:#f3c75a}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#04060c;color:var(--tx);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,37%);grid-template-rows:46px minmax(0,1fr) 38px;background:var(--bg)}
+#top{grid-column:1/3;display:flex;gap:4px;padding:4px 6px;border-bottom:1px solid var(--ln);background:linear-gradient(#0e1528,#0a0f1d)}
+.st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.04);line-height:1.12;padding:0 2px;overflow:hidden}
+.st b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st i{font-style:normal;font-size:9.5px;color:var(--sub);white-space:nowrap}
+.st.bad b{color:var(--bad)}.st.good b{color:var(--good)}
+.st.fl{animation:fl .9s}@keyframes fl{0%{background:rgba(90,169,255,.5)}100%{background:rgba(255,255,255,.04)}}
+.rb{width:86%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}.rb div{height:100%;background:linear-gradient(90deg,#ffb84d,#ff4d5e)}
+#sw{position:relative;overflow:hidden;background:#000}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#loc{position:absolute;left:8px;top:7px;font-size:10.5px;color:#fff;background:rgba(5,8,16,.45);padding:4px 9px;border-radius:9px;line-height:1.35;text-shadow:0 1px 2px #000;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+#loc b{font-size:12px}
+#panel{background:var(--pn);border-left:1px solid var(--ln);padding:9px 12px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#bot{grid-column:1/3;display:flex;align-items:center;gap:8px;padding:0 8px;border-top:1px solid var(--ln);background:#0a0f1d}
+#prog{flex:1;display:flex;align-items:center}
+.nd{flex:1;display:flex;align-items:center;gap:4px;font-size:9.5px;color:#5f6b82;white-space:nowrap}
+.nd::before{content:"";width:8px;height:8px;border-radius:50%;background:#2a3348;flex:none}
+.nd::after{content:"";flex:1;height:1px;background:#2a3348;margin-right:4px}
+.nd:last-child::after{display:none}
+.nd.done{color:#8fb7e8}.nd.done::before{background:var(--acc)}.nd.done::after{background:var(--acc)}
+.nd.cur{color:#fff;font-weight:700}.nd.cur::before{background:var(--gold);box-shadow:0 0 0 3px rgba(243,199,90,.25)}
+.bb{height:28px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:600;white-space:nowrap}
+.full #top,.full #panel,.full #bot{display:none}.full #sw{grid-column:1/3;grid-row:1/4}.full #loc{display:none}
+</style>
+<div id="app" class="full">
+  <div id="top"></div>
+  <div id="sw"><canvas id="scene"></canvas><div id="loc"></div></div>
+  <div id="panel"></div>
+  <div id="bot"><div id="prog"></div><button class="bb" id="bMis">미션</button><button class="bb" id="bFin">재무</button><button class="bb" id="bMenu">메뉴</button></div>
+</div>
+
+<style>
+.ctop{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(90,169,255,.16);color:#9ccbff;white-space:nowrap}
+.tag.boss{background:rgba(243,199,90,.18);color:var(--gold)}.tag.ev{background:rgba(255,97,112,.16);color:#ff9aa4}
+.who{font-size:11px;color:var(--sub);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aib{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(63,208,143,.12);color:#7fe3b4;white-space:nowrap}
+.aib.off{background:rgba(255,255,255,.06);color:var(--sub)}
+#panel h2{font-size:16px;line-height:1.3;margin:2px 0 5px}
+.txt{color:#d3dae7;font-size:12.8px;line-height:1.55}
+.ai{display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(63,208,143,.08);border:1px solid rgba(63,208,143,.25);font-size:12px;color:#c6f1dc;line-height:1.5}
+.ai.on{display:block}.ai b{color:#7fe3b4}
+.chs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ch{text-align:left;padding:10px 11px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--ln);font-size:13px;font-weight:600;line-height:1.35;transition:background .15s}
+.ch:active{background:rgba(90,169,255,.25)}
+.ch small{display:block;font-weight:500;font-size:10.5px;color:#7fe3b4;margin-top:3px}
+.res h3{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.res .big{font-size:14.5px;line-height:1.5;font-weight:600;margin-bottom:8px}
+.res .bad-r{color:#ffb0b8}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}
+.cp{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.07)}
+.cp.g{background:rgba(63,208,143,.15);color:#7fe3b4}.cp.b{background:rgba(255,97,112,.15);color:#ff9aa4}
+.nx{width:100%;height:42px;border-radius:12px;background:var(--acc);color:#04101f;font-weight:800;font-size:14px}
+</style>
+
+<style>
+#ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(3,6,14,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px)}
+#ov.show{display:flex}
+#mb{width:100%;max-width:640px;max-height:100%;overflow-y:auto;background:#0f1628;border:1px solid var(--ln);border-radius:18px;padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#mb h1{font-size:22px;line-height:1.15;margin-bottom:6px}
+#mb h4{font-size:12px;color:var(--sub);font-weight:600;margin:10px 0 5px}
+#mb p{color:#cdd5e3;line-height:1.55}
+.eyb{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:3px}
+.mis{margin-top:10px;padding:9px 11px;border-radius:11px;background:rgba(243,199,90,.09);border:1px solid rgba(243,199,90,.25);font-weight:600}
+.mbt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn{height:40px;padding:0 16px;border-radius:11px;background:rgba(255,255,255,.08);font-weight:700}
+.btn.p{background:var(--acc);color:#04101f}
+.zg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.zc{text-align:left;padding:10px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid var(--ln);display:flex;flex-direction:column;gap:3px}
+.zc:active{border-color:var(--acc)}
+.zc b{font-size:13.5px}.zc .zt{font-size:10.5px;color:var(--gold);font-weight:700}
+.zc .zd{font-size:11px;color:#b9c3d4;line-height:1.4}.zc .zs{font-size:10.5px;color:var(--sub);margin-top:auto;padding-top:4px}
+.lst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.li{padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.04);font-size:11.5px;line-height:1.35}
+.li b{display:block;font-size:12px}.li.on{background:rgba(63,208,143,.12)}.li.on b{color:#7fe3b4}.li.lk{opacity:.45}
+.tb{width:100%;border-collapse:collapse;font-size:12px}.tb td{padding:5px 2px;border-bottom:1px solid var(--ln)}.tb td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tb tr.k td{font-weight:800;font-size:13px;color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 46px);transform:translate(-50%,20px);opacity:0;z-index:30;background:#1c2742;border:1px solid rgba(243,199,90,.45);color:#ffe7a6;padding:8px 14px;border-radius:12px;font-weight:700;font-size:12.5px;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="ov"><div id="mb"></div></div>
+<div id="toast"></div>
+
+<style>
+#title{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;padding:0 calc(env(safe-area-inset-right) + 30px) 0 calc(env(safe-area-inset-left) + 34px);background:linear-gradient(90deg,rgba(3,6,14,.82),rgba(3,6,14,.35) 55%,rgba(3,6,14,0))}
+#title.hide{display:none}
+#title .k{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.02em}
+#title h1{font-size:44px;line-height:1.05;margin:6px 0 8px;font-weight:800;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#title p{color:#c9d3e4;max-width:420px;font-size:13.5px;line-height:1.55}
+#title .row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+#endov{position:fixed;inset:0;z-index:12;display:none;justify-content:flex-end;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px);background:linear-gradient(90deg,rgba(3,6,14,0) 30%,rgba(3,6,14,.7))}
+#endov.show{display:flex}
+#ec{width:min(470px,62%);max-height:100%;overflow-y:auto;background:rgba(12,18,33,.93);border:1px solid var(--ln);border-radius:18px;padding:16px 18px}
+.gr{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;font-size:20px;font-weight:900;margin-right:10px;vertical-align:middle}
+.gS{background:linear-gradient(135deg,#ffe08a,#e6a723);color:#2a1a00}.gA{background:#5aa9ff;color:#04101f}.gB{background:#3fd08f;color:#032015}.gC{background:#9aa7bd;color:#111}.gD{background:#ff9a4d;color:#2a0f00}.gF{background:#ff4d5e;color:#fff}
+#ec h1{display:inline;font-size:22px;vertical-align:middle}
+#ec p{margin:10px 0;color:#d3dae7;line-height:1.6}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.sg div{background:rgba(255,255,255,.05);border-radius:9px;padding:6px 7px}
+.sg i{display:block;font-style:normal;font-size:10px;color:var(--sub)}.sg b{font-size:13.5px}
+#rot{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#0a0f1d;text-align:center;padding:30px;font-size:15px}
+#rot div{width:54px;height:90px;border:3px solid #fff;border-radius:12px;animation:rt 2s infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:760px){#rot{display:flex}}
+</style>
+<div id="title">
+  <div class="k">정비구역 지정부터 청산까지</div>
+  <h1>나는야<br>서울 조합장</h1>
+  <p>40년 된 아파트의 조합장이 됐어요. 주민을 설득하고, 건설사와 싸우고, 유혹을 견디면서 새 아파트를 세워야 해요. 결정은 전부 당신 몫이에요.</p>
+  <div class="row"><button class="btn p" id="tNew">새 게임</button><button class="btn" id="tCont" style="display:none">이어하기</button><button class="btn" id="tCol">엔딩·업적 도감</button><button class="btn" id="tHelp">하는 법</button><button class="btn" id="tDev">개발자 정보</button></div>
+</div>
+<div id="endov"><div id="ec"></div></div>
+<div id="rot"><div></div>가로로 돌려서 플레이해 주세요</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S=null,CUR=null,LAST=null,busy=false;
+const V=(x)=>typeof x==='function'?x(S):x;
+
+/* ---------- 데이터 ---------- */
+const ZONES=[
+ {name:'서초구 반포동',complex:'반포 한빛맨션',short:'반포',tag:'한강변 · 최고 입지',units:1480,built:1978,floors:12,river:true,price:8200,cost:1000,ratio:1.5,bp:1.06,c0:40,t0:50,diff:'보통',desc:'한강 조망 대장 입지. 돈은 되지만 서울시 심의, 언론, 조합원 기대치 모두 최고 수준이에요.'},
+ {name:'성동구 성수동',complex:'성수 강변아파트',short:'성수',tag:'한강변 · 초고층 기회',units:1150,built:1984,floors:12,river:true,price:6800,cost:980,ratio:1.6,bp:1.03,c0:36,t0:46,diff:'보통',desc:'초고층 랜드마크를 노릴 수 있는 곳. 대신 상가와 지분 구조가 복잡해서 갈등이 잦아요.'},
+ {name:'양천구 목동',complex:'목동 목련단지',short:'목동',tag:'학군지 · 대단지',units:1880,built:1986,floors:15,river:false,price:6500,cost:940,ratio:1.45,bp:1.03,c0:42,t0:50,diff:'어려움',desc:'학군 수요가 탄탄한 대단지. 학교·교통 협의가 계속 발목을 잡아요.'},
+ {name:'노원구 상계동',complex:'상계 늘푸른아파트',short:'상계',tag:'외곽 · 사업성 낮음',units:2630,built:1988,floors:15,river:false,price:4500,cost:880,ratio:1.35,bp:1.0,c0:45,t0:55,diff:'매우 어려움',desc:'세대는 많은데 분양가가 낮아서 공사비 몇 %에도 분담금이 출렁여요. 진짜 실력이 필요한 곳.'}
+];
+const BUILDERS=[{name:'대한프레스티지건설',brand:'PRESTIGE'},{name:'튼튼종합건설',brand:'TEUNTEUN'},{name:'드림하이건설',brand:'DREAM HIGH'}];
+const STAGES=[
+ {n:'정비구역 지정',sh:'구역지정',mpc:2,debt:.01,desc:'안전진단을 통과하고 주민 동의를 모아 서울시 도시계획위원회 심의를 거쳐 정비구역으로 지정받는 단계예요.',mission:'정비구역 지정 고시 · 동의율 50% 이상',check:S=>S.c>=50,why:S=>S.c<50?'동의율이 50%에 못 미쳐서 입안이 반려됐어요.':'심의에서 보류됐어요.',clear:'정비구역 지정 고시! 이제 조합을 만들 차례예요.'},
+ {n:'조합 설립',sh:'조합설립',mpc:2,debt:.02,desc:'추진위원회를 꾸리고 토지등소유자 75% 동의를 받아 조합을 세워요. 창립총회에서 조합장 선거도 치러요.',mission:'동의율 75% 이상 · 조합장 당선(신뢰도 35 이상)',check:S=>S.c>=75&&S.t>=35,why:S=>S.c<75?'동의율 75%를 넘기지 못해 설립 인가 신청이 막혔어요.':'신뢰도가 너무 낮아요.',clear:'조합설립인가 완료! 조합장으로 당선됐어요.'},
+ {n:'시공사 선정',sh:'시공사',mpc:2,debt:.04,desc:'입찰 조건을 정하고 건설사 경쟁을 붙여 시공사를 뽑아요. 이 시기 금품 유혹이 가장 많아요.',mission:'시공사 선정 총회 과반 찬성 (신뢰도 25 이상)',check:S=>S.t>=25,why:()=>'조합장 추천안이 총회에서 부결됐어요. 재투표가 필요해요.',clear:'시공사 계약 체결! 사업비 대여금이 들어왔어요.'},
+ {n:'사업시행인가',sh:'사업시행',mpc:2,debt:.08,desc:'건축 설계, 교통·교육·환경 협의를 마치고 구청의 사업시행인가를 받아요.',mission:'사업시행인가 획득',check:()=>true,why:()=>'보완 요구가 쏟아졌어요.',clear:'사업시행인가 고시! 이제 집값 계산(관리처분)만 남았어요.'},
+ {n:'관리처분인가',sh:'관리처분',mpc:2,debt:.12,desc:'감정평가로 각자의 종전자산을 정하고 새 집 배정과 분담금을 확정해요. 조합원 총회 통과가 필수예요.',mission:'관리처분 총회 통과',check:()=>true,why:()=>'관리처분계획이 총회에서 부결됐어요.',clear:'관리처분인가! 조합원 분양가가 확정됐어요.'},
+ {n:'이주·철거',sh:'이주철거',mpc:1,debt:.4,desc:'모든 세대가 이사를 나가야 철거할 수 있어요. 하루하루 이자가 쌓이는 시기예요.',mission:'이주율 100% · 철거 착수',check:S=>S.mig>=100,why:()=>'아직 이주가 끝나지 않았어요.',clear:'철거 완료. 40년 된 단지가 빈 땅이 됐어요.'},
+ {n:'착공·일반분양',sh:'착공분양',mpc:1,debt:.7,endM:30,desc:'공사를 시작하고 일반분양으로 사업비를 마련해요. 공사비 증액 분쟁의 시기예요.',mission:'일반분양 마치고 준공 (공사 30개월)',check:()=>true,why:()=>'',clear:'준공! 새 아파트가 올라갔어요.'},
+ {n:'준공·청산',sh:'청산',mpc:1,debt:.3,desc:'입주하고 이전고시를 마친 뒤 조합 돈을 정산하고 조합을 해산해요.',mission:'이전고시 · 조합 청산',check:()=>true,why:()=>'',clear:''}
+];
+
+/* 사건 카드 — s: 단계, -1 돌발, -2 특수 */
+const CARDS=[
+/* 0 정비구역 */
+{s:0,id:'s0a',who:'추진준비위 총무',title:'안전진단 비용 마련',text:'정밀안전진단 비용이 필요해요. 구청 지원은 오래 걸리고, 주민 모금은 반대파가 "벌써 돈 걷냐"고 할 수 있어요.',ai:'모금은 성공하면 동의 분위기가 확 올라가지만 실패하면 역효과예요. 사비 선납은 신뢰엔 좋지만 나중에 보전받을 때 말이 나올 수 있어요.',ch:[
+ {t:'주민 모금 캠페인',p:S=>0.4+S.t/150,ok:{e:{c:6,t:4,m:1},r:'모금 목표 달성! 결과는 D등급, 재건축 가능 판정이에요.'},ng:{e:{c:-3,t:-3,m:2},r:'모금이 지지부진해요. "돈만 걷고 끝나는 거 아냐?" 글이 올라왔어요.'}},
+ {t:'구청 지원사업 신청',e:{m:5,t:2},r:'5개월 기다려 지원금으로 진단을 마쳤어요. D등급, 재건축 가능!'},
+ {t:'내 돈으로 먼저 낸다',e:{t:9,c:3,k:4},r:'"통 큰 사람"이라는 말이 돌아요. 다만 나중에 이 돈 돌려받을 땐 뒷말이 나올 수 있어요.'}]},
+{s:0,id:'s0b',who:'상가번영회장',title:'상가 주인들의 반대',text:'"재건축하면 몇 년 장사 못 해요. 상가는 빼고 하든가!" 상가 소유주들이 반대 서명을 받고 있어요.',ai:'상가는 나중에 조합설립 때 동별 동의요건에서 발목을 잡는 경우가 많아요. 지금 달래면 비용, 미루면 시간이 들어요.',ch:[
+ {t:'상가 독립정산 약속',e:{c:6,xp:1.5,fl:'storeDeal'},r:'상가 수익은 상가끼리 정산하기로 하자 반대 서명이 멈췄어요.'},
+ {t:'협의체 만들어 계속 대화',e:{c:3,t:3,m:2},r:'매주 회의를 열었어요. 느리지만 감정은 많이 누그러졌어요.'},
+ {t:'소수 의견이니 무시',e:{c:-4,t:-4},r:'상가 쪽이 "아파트만 배불리는 재건축 반대" 현수막을 걸었어요.'}]},
+{s:0,id:'s0c',who:'정비업체 대표',title:'"착수금 없이 해드릴게요"',text:'한 정비업체가 착수금 없이 서류를 다 처리해 주겠대요. 대신 사업 끝날 때까지 독점 계약이 조건이에요.',ai:'무료 착수 조건은 보통 나중 용역비에 얹혀요. 공개 입찰은 2~3개월 더 걸리지만 감사 때 깔끔해요.',ch:[
+ {t:'좋은 조건이니 계약',e:{f:2,xp:2,k:8,m:-1},r:'일은 빨라졌어요. 근데 용역비 단가가 시세보다 꽤 높네요.'},
+ {t:'공개 입찰로 뽑는다',e:{m:2,t:5},r:'3개 업체가 경쟁했고 가장 합리적인 곳을 골랐어요.'},
+ {t:'아는 사람 업체에 맡김',e:{k:15,t:-5},r:'편하긴 한데, 비대위가 벌써 "조합장 지인 회사"인 걸 알아냈어요.'}]},
+{s:0,id:'s0d',who:'주민설명회',title:'첫 주민설명회',text:'강당에 300명이 모였어요. 다들 궁금한 건 하나예요. "그래서 내 돈 얼마 드는데?"',ai:'과장된 약속은 당장 동의율을 올리지만, 관리처분 때 실제 분담금이 나오면 신뢰가 크게 떨어져요.',ch:[
+ {t:'"분담금 거의 없습니다!"',e:{c:11,t:2,fl:'overpromise'},r:'박수가 터지고 동의서가 쏟아져요. 이 말, 나중에 책임질 수 있을까요?'},
+ {t:'리스크까지 솔직하게 설명',e:{c:3,t:8},r:'분위기는 조용했지만, 끝나고 "믿을 만하다"며 동의서를 내는 분들이 있었어요.'},
+ {t:'부동산 전문가 초청 강연',e:{c:6,t:3,f:-0.6},r:'다른 단지 사례를 보여주자 반응이 좋았어요.'}]},
+{s:0,id:'s0e',who:'주민 단톡방',title:'"분담금 10억" 가짜뉴스',text:'단톡방에 "재건축하면 집집마다 10억 낸다"는 캡처가 돌아요. 근거는 없는데 퍼지는 속도가 빨라요.',ai:'팩트 자료는 효과가 느리지만 오래가요. 고소는 바로 조용해지지만 "입막음"으로 보일 수 있어요.',ch:[
+ {t:'팩트체크 카드뉴스 배포',e:{t:5,c:2,f:-0.2},r:'숫자와 근거를 정리해 돌렸더니 오해가 꽤 풀렸어요.'},
+ {t:'유포자 고소',e:{t:-4,c:1,m:1},r:'루머는 멈췄지만 "말 한마디에 고소하는 사람"이라는 얘기가 돌아요.'},
+ {t:'무대응',e:{c:-5},r:'루머가 기정사실처럼 굳어졌어요. 동의 철회 문의가 들어와요.'}]},
+{s:0,id:'s0f',who:'101동 할머니',title:'"여기서 그냥 살다 가고 싶어"',text:'40년 사신 할머니가 찾아오셨어요. "돈도 없고 이사 다닐 힘도 없어. 그냥 여기 살다 가고 싶어."',ai:'고령 1주택 세대는 분담금 부담 때문에 반대로 돌아서기 쉬워요. 소형 평형 안내가 실질적인 해법이에요.',ch:[
+ {t:'직접 찾아가 계속 상담',e:{c:4,t:5,m:1},r:'여러 번 찾아뵈었더니 할머니가 노인정에서 "사람 괜찮다"고 하셨대요.'},
+ {t:'소형평형·분담금 유예 안내',e:{c:5,xp:0.8},r:'작은 평형이면 분담금이 거의 없다는 걸 아시고 마음을 바꾸셨어요.'},
+ {t:'"다수결로 가는 겁니다"',e:{c:1,t:-6},r:'틀린 말은 아닌데, 이 대화가 노인정에 쫙 퍼졌어요.'}]},
+{s:0,id:'s0g',who:'구청 주택과',title:'신속통합기획 할까?',text:'서울시가 계획을 같이 짜주는 신속통합기획을 신청할 수 있어요. 빠르지만 높이·공공기여 가이드라인을 따라야 해요.',ai:'신속통합기획은 심의 기간을 크게 줄여줘요. 민간 제안은 용적률 욕심을 낼 수 있지만 심의 보류 위험이 커요.',ch:[
+ {t:'신속통합기획 신청',e:{m:1,fl:'sintong'},r:'선정됐어요! 서울시 가이드라인에 맞춰 계획이 빠르게 잡히고 있어요.'},
+ {t:'민간 제안으로 자유롭게',e:{m:3,far:0.04},r:'용적률을 더 끌어올린 안을 만들었어요. 심의는 까다로울 거예요.'}]},
+{s:0,id:'b0',boss:1,who:'서울시 도시계획위원회',title:'정비구역 지정 심의',text:S=>`드디어 심의날이에요. 현재 동의율 ${Math.round(S.c)}%. 위원들이 공공기여와 높이를 두고 고민 중이에요.`,ai:'통과 확률은 동의율과 신속통합기획 여부에 달렸어요. 공공기여를 늘리면 통과는 쉬워지고 비용은 늘어요.',ch:[
+ {t:'공공기여 늘려 확실하게',p:S=>0.8+(S.flags.sintong?0.2:0)+(S.c-50)/200,ok:{e:{far:0.03,xp:1,m:2,pass:1},r:'공공 보행로와 문화시설을 내놓는 대신 용적률을 받았어요. 정비구역 지정 고시!'},ng:{e:{m:4,pass:0},r:'동의율이 낮다며 보류됐어요.'}},
+ {t:'원안 그대로 밀어붙이기',p:S=>0.4+(S.flags.sintong?0.3:0)+(S.c-50)/120,ok:{e:{m:2,pass:1},r:'원안 그대로 통과! 정비구역으로 지정됐어요.'},ng:{e:{m:6,pass:0},r:'"공공성 부족"으로 재심의. 6개월이 날아갔어요.'}},
+ {t:'50층 한강 랜드마크안',req:S=>S.z.river,p:S=>0.3+(S.flags.sintong?0.25:0)+(S.c-50)/150,ok:{e:{price:0.06,cost:0.04,m:4,pass:1,fl:'landmark'},r:'초고층 특화안 통과! 한강 스카이라인이 바뀌게 생겼어요.'},ng:{e:{m:8,pass:0},r:'경관 심의에서 막혔어요. 8개월 지연.'}}]},
+/* 1 조합설립 */
+{s:1,id:'s1a',who:'추진위원회',title:'추진위원 구성',text:'추진위원 10명을 뽑아야 해요. 누구로 채우느냐가 앞으로 몇 년 분위기를 좌우해요.',ai:'동별 안배는 동의율에, 전문가 영입은 신뢰와 감사 대비에 유리해요. 측근 위주는 빠르지만 위험이 쌓여요.',ch:[
+ {t:'동마다 대표 1명씩',e:{c:6,t:2},r:'모든 동에 연락 창구가 생겨서 동의서 걷기가 수월해졌어요.'},
+ {t:'회계사·변호사 조합원 영입',e:{t:6,f:-0.5,k:-5},r:'전문가들이 들어오니 문서 수준이 확 올라갔어요.'},
+ {t:'손발 맞는 측근 위주',e:{m:-1,k:8,t:-4},r:'회의는 빨라졌는데 "친위대"라는 별명이 붙었어요.'}]},
+{s:1,id:'s1b',who:'홍보업체',title:'홍보요원(OS) 투입할까?',text:'동의서 징구 전문 홍보요원을 쓰면 한 달 만에 동의율을 확 올릴 수 있대요. 비용이 꽤 들어요.',ai:'홍보요원은 효과적이지만 과열되면 대리서명, 허위설명 문제가 생기기 쉬워요. 대리서명은 명백한 위법이에요.',ch:[
+ {t:'홍보요원 대거 투입',e:{c:11,f:-3,k:6},r:'한 달 만에 동의서가 쭉쭉 들어왔어요.'},
+ {t:'조합원 자원봉사단',e:{c:6,t:4,m:2},r:'느리지만 이웃이 이웃을 설득하니 진정성이 있었어요.'},
+ {t:'"대리서명도 좀 받아와요"',e:{c:15,k:28,br:1},r:'동의율이 확 뛰었어요. 근데 이거 걸리면 정말 큰일이에요.'}]},
+{s:1,id:'s1c',who:'비상대책위원회',title:'비대위 출범',text:'"졸속 재건축 반대" 비대위가 생겼어요. 위원장은 은퇴한 공무원이라 논리가 꽤 탄탄해요.',ai:'공개 토론은 이기면 크게 얻고 지면 크게 잃어요. 비대위 간부를 감사로 앉히면 견제가 생겨 오히려 투명해져요.',ch:[
+ {t:'공개 토론 제안',p:S=>0.35+S.t/140,ok:{e:{c:8,t:6},r:'숫자로 하나하나 답했더니 관중석이 우리 쪽으로 기울었어요.'},ng:{e:{c:-6,t:-5},r:'날카로운 질문에 말이 막혔어요. 영상이 단톡방에 돌고 있어요.'}},
+ {t:'비대위 간부를 감사로 영입',e:{c:6,t:-2,k:-4},r:'비대위 핵심 인사가 조합 감사를 맡기로 했어요.'},
+ {t:'법적 대응',e:{t:-5,m:2,c:-1},r:'가처분을 냈지만 주민끼리 소송하는 모습에 다들 지쳐가요.'}]},
+{s:1,id:'s1d',who:'외지 투자자 조합원',title:'"빨리빨리 합시다"',text:'갭투자로 들어온 조합원들이 속도를 내라고 압박해요. 실거주 어르신들은 "우리 의견은 무시하냐"며 서운해하고요.',ai:'외지 조합원은 동의는 쉽지만 결집력이 약하고, 실거주자는 한번 반대로 돌아서면 오래 버텨요.',ch:[
+ {t:'일정 앞당기기',e:{m:-2,c:3,t:-4},r:'일정은 당겨졌는데 실거주자 쪽 분위기가 싸늘해요.'},
+ {t:'실거주자 간담회 먼저',e:{t:5,c:2,m:1},r:'어르신들 얘기를 충분히 들었더니 마음이 많이 풀렸어요.'}]},
+{s:1,id:'s1e',who:'사무국',title:'해외 사는 조합원 87명',text:'미국, 캐나다, 호주에 사는 조합원 87명이 연락이 잘 안 돼요. 이분들 동의가 꽤 중요해요.',ai:'영문 안내문과 전자서명 절차를 갖추면 해외 조합원 동의율이 높게 나오는 편이에요.',ch:[
+ {t:'영문 안내문·전자동의 준비',e:{c:5,f:-0.5,t:2},r:'영문 안내문 반응이 좋았어요. 대부분 동의서를 보내왔어요.'},
+ {t:'우편으로만 보낸다',e:{c:1,m:2},r:'반송이 절반이에요. 시간만 걸렸네요.'}]},
+{s:1,id:'s1f',req:S=>!S.flags.storeDeal,who:'상가 조합원',title:'상가동 동의율 미달',text:'조합을 세우려면 상가동도 절반 넘게 동의해야 하는데 지금 30%예요.',ai:'상가를 떼어내는 토지분할 소송은 확실하지만 오래 걸려요. 상가 분양권 보장은 돈이 들어요.',ch:[
+ {t:'새 상가 우선 분양 보장',e:{c:7,xp:1.5},r:'우선 분양을 약속했더니 동의서가 들어왔어요.'},
+ {t:'토지분할 소송',e:{c:4,m:7,f:-1.5},r:'상가를 사업에서 분리했어요. 오래 걸렸지만 깔끔해졌어요.'},
+ {t:'계속 설득',p:S=>0.3+S.t/200,ok:{e:{c:5,m:2},r:'끈질긴 설득 끝에 상가동 동의를 받아냈어요.'},ng:{e:{c:-2,m:3},r:'상가 쪽은 끝내 꿈쩍도 안 했어요.'}}]},
+{s:1,id:'s1g',who:'방송사 기자',title:'뉴스 인터뷰 요청',text:'방송 뉴스에서 "서울 재건축 현장" 인터뷰를 요청했어요. 잘하면 홍보, 못하면 박제예요.',ai:'방송 노출은 분양 기대감을 키울 수 있어요. 다만 내부 갈등이 비치면 역효과예요.',ch:[
+ {t:'인터뷰에 응한다',p:S=>0.5+S.t/200,ok:{e:{t:4,c:3,mkt:2},r:'차분하게 잘 말해서 "조합장 말 잘하더라"는 소리를 들었어요.'},ng:{e:{t:-4},r:'비대위 인터뷰가 같이 나가면서 갈등 단지로 소개됐어요.'}},
+ {t:'정중히 거절',e:{},r:'조용히 넘어갔어요.'}]},
+{s:1,id:'b1',boss:1,who:'창립총회',title:'조합 창립총회',text:S=>`현재 동의율 ${Math.round(S.c)}%, 신뢰도 ${Math.round(S.t)}. 75%를 넘겨야 조합설립인가를 받을 수 있어요. 오늘 조합장 선거도 함께 치러요.`,ai:S=>`동의율은 ${S.c>=75?'요건을 넘었어요.':'아직 부족해요. 미루면 동의서를 더 받을 수 있어요.'} 조합장 선거는 신뢰도 35 이상이면 이길 수 있어요.`,ch:[
+ {t:'오늘 총회 연다',e:{pass:1},r:'총회가 열렸어요. 개표 중…'},
+ {t:'두 달 미루고 동의서 더 받기',req:S=>S.bossTries<2,again:1,e:{m:2,c:7,t:-1},r:'두 달 동안 집집마다 다녔어요. 동의율이 올랐어요.'}]},
+/* 2 시공사 */
+{s:2,id:'s2a',who:'건설사 영업팀장',title:'쇼핑백 하나',text:'건설사 직원이 "작은 성의"라며 쇼핑백을 두고 갔어요. 명품 지갑과 상품권 묶음이 보여요.',ai:'시공사 선정과 관련한 금품 수수는 도시정비법상 형사처벌 대상이고 입찰 자격 박탈 사유예요.',ch:[
+ {t:'모른 척 받는다',e:{k:30,br:1},r:'쇼핑백이 생각보다 무거워요. 마음도 무거워요.'},
+ {t:'돌려주고 조합원께 공개',e:{t:9,k:-5,fl:'reportedGift'},r:'사실을 공지했더니 "이번 조합장은 다르다"는 댓글이 달렸어요.'},
+ {t:'조용히 돌려준다',e:{t:1},r:'아무 일도 없었던 걸로 했어요.'}]},
+{s:2,id:'s2b',who:'정비업체',title:'입찰 조건 정하기',text:'입찰 공고를 내야 해요. 대안설계를 허용하면 특화설계가 들어오지만 공사비도 같이 올라요.',ai:'공사비 증액 상한 조항을 넣으면 나중 증액 분쟁에서 아주 유리해져요. 대신 입찰 참여가 조금 줄어요.',ch:[
+ {t:'대안설계 허용',e:{price:0.03,cost:0.04,c:2},r:'건설사마다 화려한 특화설계를 준비 중이래요.'},
+ {t:'공사비 증액 상한 조항 넣기',e:{fl:'capClause',m:1},r:'증액 상한을 박아뒀어요. 대형 건설사 한 곳이 불참 의사를 밝혔어요.'},
+ {t:'표준 조건으로',e:{},r:'무난하게 공고가 나갔어요.'}]},
+{s:2,id:'s2c',who:'사무국',title:'입찰 유찰',text:'입찰에 한 곳만 들어와서 유찰됐어요. 두 번 유찰되면 수의계약도 가능해요.',ai:'재입찰은 시간이 들지만 경쟁이 생겨요. 수의계약은 빠르지만 협상력이 약해 공사비가 오르기 쉬워요.',ch:[
+ {t:'조건 바꿔 재입찰',e:{m:3,cost:-0.02},r:'조건을 손봤더니 세 곳이 들어왔어요.'},
+ {t:'한 번 더 유찰 후 수의계약',e:{m:2,cost:0.05,k:5},r:'빨리 가긴 하는데 건설사가 갑이 됐어요.'}]},
+{s:2,id:'s2d',who:'조합원 제보',title:'건설사 불법 개별 홍보',text:'한 건설사가 조합원 집을 일일이 찾아가 식사 대접을 한다는 제보예요. 명백한 위반이에요.',ai:'개별 홍보 위반은 입찰참가 제한 사유예요. 엄정 대응하면 신뢰를 얻지만 경쟁사가 하나 줄어요.',ch:[
+ {t:'입찰 자격 박탈',e:{t:7,cost:0.02,k:-3},r:'단호하게 처리했어요. 경쟁이 줄어 공사비는 약간 오를 듯해요.'},
+ {t:'경고만 하고 넘어감',e:{k:6,t:-3},r:'"봐주기 아니냐"는 말이 나와요.'}]},
+{s:2,id:'s2e',who:'설계사무소',title:'마감재 수준',text:'설문으로 마감재 수준을 정하려 해요. 고급화하면 분양가는 오르지만 공사비도 늘어요.',ai:S=>S.z.price>=6000?'이 지역은 고급 마감이 분양가에 잘 반영돼요.':'분양가가 낮은 지역은 고급 마감 비용을 분양가로 회수하기 어려워요.',ch:[
+ {t:'수입 마감재로 고급화',e:{price:0.04,cost:0.05,c:2},r:'견본주택에 이탈리아 주방이 들어간대요.'},
+ {t:'실속형 국산 마감',e:{cost:-0.02},r:'비용을 아꼈어요.'}]},
+{s:2,id:'b2',boss:1,who:'시공사 선정 총회',title:'어느 건설사로?',text:'최종 입찰 3곳이에요. 조합원 투표 전에 조합장 추천안을 발표해야 해요.',ai:S=>`프레스티지는 브랜드 덕에 분양가가 오르지만 공사비도 비싸요. 튼튼은 공사비가 가장 낮아요. 드림하이는 조건이 파격적인데 계약서에 "설계변경 시 공사비 재산정" 조항이 숨어 있어요.${S.z.price<5000?' 이 지역은 브랜드보다 공사비 절감이 유리해 보여요.':' 이 지역은 브랜드 프리미엄 효과가 커요.'}`,ch:[
+ {t:'대한프레스티지 (1군 브랜드)',e:{cost:0.1,price:0.07,f:100,t:4,pass:1,builder:0},r:'"우리 아파트에 그 브랜드가!" 기대감이 올라갔어요.'},
+ {t:'튼튼종합건설 (실속)',e:{cost:-0.05,price:-0.01,f:60,pass:1,builder:1},r:'화려하진 않지만 공사비를 꽉 잡았어요.'},
+ {t:'드림하이건설 (파격 조건)',e:{cost:-0.07,f:150,c:4,pass:1,builder:2,fl:'hidden'},r:'이주비 무이자에 사업비 대여까지! 조합원들이 환호해요.'}]},
+/* 3 사업시행 */
+{s:3,id:'s3a',who:'교통영향평가 심의',title:'진입도로 넓혀라',text:'심의위원회가 단지 진입로를 2차로에서 4차로로 넓히래요. 땅도 내놓고 공사비도 들어요.',ai:'수용하면 빠르고, 재협의는 비용을 줄일 수 있지만 몇 달 걸려요.',ch:[
+ {t:'그대로 수용',e:{xp:1.5,m:1},r:'도로 확장을 반영했어요.'},
+ {t:'대안 들고 재협의',p:()=>0.6,ok:{e:{xp:0.4,m:4},r:'신호체계 개선안으로 합의했어요.'},ng:{e:{xp:1.5,m:5},r:'결국 원안대로 하래요. 시간만 썼어요.'}}]},
+{s:3,id:'s3b',who:'교육청',title:'학교가 모자라요',text:'세대 수가 늘면 초등학교가 과밀해진대요. 교육청이 학교 용지를 내놓으라고 해요.',ai:'학교 용지를 내주면 분양 세대가 줄고, 증축비 부담은 돈으로 해결해요. 버티면 인가 자체가 늦어져요.',ch:[
+ {t:'학교 용지 기부채납',e:{far:-0.03,t:3},r:'단지 안에 학교가 생겨요. 학부모 조합원들이 좋아해요.'},
+ {t:'인근 학교 증축비 부담',e:{xp:2},r:'돈으로 해결했어요.'},
+ {t:'끝까지 버틴다',e:{m:8,t:-3},r:'8개월 줄다리기 끝에 겨우 합의했어요.'}]},
+{s:3,id:'s3c',who:'서울시',title:'임대주택 배치',text:'공공임대를 어디에 둘지 정해야 해요. 서울시는 분양동과 섞는 소셜믹스를 원해요.',ai:'소셜믹스는 심의 통과가 쉬워요. 별동 배치는 반려될 가능성이 높아요.',ch:[
+ {t:'동·층 골고루 섞기',e:{t:2,c:-2,m:-1},r:'심의가 순조로워요. 일부 조합원은 불만이에요.'},
+ {t:'별도 동에 배치 요청',p:()=>0.35,ok:{e:{c:3},r:'의외로 받아들여졌어요.'},ng:{e:{m:4,t:-2},r:'반려됐어요. 설계를 다시 해야 해요.'}}]},
+{s:3,id:'s3d',who:'옆 단지 주민',title:'일조권 소송 예고',text:'옆 단지 주민들이 "새 아파트 때문에 햇빛 안 든다"며 소송을 예고했어요.',ai:'설계 변경은 세대 수 손실, 보상은 비용, 소송은 시간과 패소 위험이 있어요.',ch:[
+ {t:'동 배치 조정',e:{far:-0.015,t:2},r:'건물 배치를 틀어서 해결했어요.'},
+ {t:'보상금 협의',e:{xp:0.8},r:'세대당 보상금으로 합의했어요.'},
+ {t:'소송으로 간다',p:()=>0.55,ok:{e:{m:4},r:'승소! 하지만 4개월이 걸렸어요.'},ng:{e:{m:6,xp:1.2},r:'패소해서 보상도 하고 시간도 잃었어요.'}}]},
+{s:3,id:'s3e',who:'설계사무소',title:'커뮤니티 시설',text:'스카이라운지, 실내 수영장, 골프연습장… 넣을수록 단지 가치는 오르지만 공사비도 같이 올라요.',ai:S=>S.z.price>=6000?'고가 단지는 커뮤니티 시설이 시세에 크게 반영돼요.':'공사비 대비 분양가 상승 효과가 크지 않을 수 있어요.',ch:[
+ {t:'스카이라운지·수영장 다 넣기',e:{cost:0.03,price:0.03,c:2},r:'조감도가 확 고급스러워졌어요.'},
+ {t:'필수 시설만',e:{cost:-0.01},r:'담백하게 갔어요.'}]},
+{s:3,id:'s3f',who:'설계사무소 소장',title:'설계비 추가 청구',text:'설계 변경이 많았다며 설계사무소가 추가 설계비를 청구했어요. 계약서에 애매한 부분이 있어요.',ai:'일부 지급 후 합의가 일반적이에요. 분쟁으로 가면 설계 일정이 멈출 수 있어요.',ch:[
+ {t:'전액 지급',e:{xp:0.6},r:'깔끔하게 정리했어요.'},
+ {t:'절반으로 협상',p:()=>0.6,ok:{e:{xp:0.3},r:'절반으로 합의했어요.'},ng:{e:{xp:0.6,m:3},r:'협상이 틀어져 3개월 멈췄다가 결국 전액 줬어요.'}}]},
+{s:3,id:'b3',boss:1,who:'구청',title:'사업시행인가 신청',text:'설계, 교통, 환경, 교육 협의를 모아 인가를 신청할 차례예요.',ai:'바로 신청하면 보완 요구가 나올 수 있고, 꼼꼼히 보완하면 몇 달 더 걸리지만 거의 확실해요.',ch:[
+ {t:'바로 신청',p:S=>0.55+S.t/300,ok:{e:{m:3,pass:1},r:'사업시행인가 고시!'},ng:{e:{m:4,pass:0},r:'보완 요구가 30건 넘게 나왔어요.'}},
+ {t:'몇 달 보완한 뒤 신청',e:{m:6,pass:1},r:'한 번에 인가가 났어요.'}]},
+/* 4 관리처분 */
+{s:4,id:'s4a',who:'앞동 조합원',title:'감정평가 불만',text:S=>S.z.river?'"우리 동은 한강이 보이는데 감정가가 뒷동이랑 비슷하다니요!" 앞동 조합원들이 들고 일어났어요.':'"우리 집은 리모델링까지 했는데 감정가가 옆집이랑 같다니요!" 일부 조합원이 반발해요.',ai:'재감정은 시간과 비용이 들고, 원칙을 고수하면 일부가 소송을 할 수 있어요.',ch:[
+ {t:'재감정 의뢰',e:{m:3,f:-1,t:3},r:'재감정으로 조금 조정됐어요. 불만이 많이 가라앉았어요.'},
+ {t:'법대로, 대신 설명회',e:{t:1,c:-2},r:'원칙은 지켰지만 일부는 소송 얘기를 해요.'}]},
+{s:4,id:'s4b',who:'사무국',title:'84㎡ 신청 몰림',text:'국민평형 84㎡에 신청이 몰렸어요. 공급보다 300세대가 많아요.',ai:'권리가액 순 배정이 원칙에 가장 가깝고 분쟁도 적어요.',ch:[
+ {t:'권리가액 높은 순 배정',e:{t:3,c:-1},r:'원칙대로 배정했어요.'},
+ {t:'평면 바꿔 84㎡ 늘리기',e:{m:3,xp:0.8,c:3},r:'설계를 바꿔 84㎡를 늘렸어요.'}]},
+{s:4,id:'s4c',who:'회계 담당',title:'분담금 공개',text:S=>`추정 분담금이 나왔어요. 84㎡ 기준 평균 ${fmtShare(fin().share)}. ${S.flags.overpromise?'예전에 "분담금 거의 없다"고 했던 게 마음에 걸려요.':'이 숫자를 어떻게 공개할까요?'}`,ai:'투명하게 공개하면 당장은 반발이 있어도 총회 통과에 유리해요. 축소 발표는 나중에 해임 사유가 될 수 있어요.',ch:[
+ {t:'숫자 그대로 공개',e:{t:S=>S.flags.overpromise?-6:6,c:-3},r:S=>S.flags.overpromise?'"분담금 없다며!" 항의 전화가 쏟아졌어요. 그래도 거짓말은 안 했어요.':'놀라긴 했지만 "솔직해서 좋다"는 반응이 많아요.'},
+ {t:'낮게 잡아서 발표',e:{c:4,k:12,fl:'fakeShare'},r:'일단 분위기는 좋아요. 언젠가 진짜 숫자가 나오겠지만요.'}]},
+{s:4,id:'s4d',who:'현금청산 대상자',title:'현금청산 32세대',text:'분양 신청을 안 한 32세대가 현금청산 대상이 됐어요. 감정가가 너무 낮다며 소송을 준비 중이에요.',ai:'넉넉히 보상하면 소송 위험이 줄어요. 소송까지 가면 이주가 막힐 수 있어요.',ch:[
+ {t:'협의해서 넉넉히 보상',e:{xp:1,t:2},r:'대부분 합의했어요.'},
+ {t:'감정가대로, 소송 각오',p:()=>0.5,ok:{e:{m:2},r:'법원도 감정가가 적정하다고 봤어요.'},ng:{e:{m:5,xp:1.5},r:'패소했어요. 지연이자까지 물어줘야 해요.'}}]},
+{s:4,id:'s4e',who:'대형평형 조합원',title:'1+1 분양 요구',text:'큰 평수 조합원들이 작은 집 두 채로 받고 싶대요.',ai:'1+1은 대형 조합원 만족도가 높지만 일반분양 물량 구성이 조금 나빠져요.',ch:[
+ {t:'허용',e:{c:3,price:-0.01},r:'대형 조합원들이 반겨요.'},
+ {t:'불허',e:{c:-2},r:'아쉬운 목소리가 나와요.'}]},
+{s:4,id:'b4',boss:1,who:'관리처분 총회',title:'관리처분계획 표결',text:S=>`각자의 새 집과 분담금이 확정되는 총회예요. 현재 추정 비례율 ${fin().ratio.toFixed(1)}%, 신뢰도 ${Math.round(S.t)}.`,ai:'신뢰도와 비례율이 높을수록 찬성률이 높아요. 재협상으로 숫자를 조금 낮춘 뒤 올릴 수도 있어요.',ch:[
+ {t:'표결 진행',p:S=>clamp(0.15+S.t/100+(fin().ratio-85)/60,0.05,0.97),ok:{e:{pass:1,m:2},r:'찬성 과반! 관리처분계획이 통과됐어요.'},ng:{e:{pass:0,m:3,t:-5},r:'부결됐어요. 분담금 불만이 컸어요.'}},
+ {t:'시공사와 재협상 후 상정',req:S=>S.bossTries<2,again:1,e:{m:4,cost:-0.02,t:3},r:'시공사와 재협상해서 숫자를 조금 낮췄어요.'}]},
+/* 5 이주철거 */
+{s:5,id:'s5a',who:'은행',title:'이주비 대출 막힘',text:'대출 규제로 이주비 대출 한도가 줄었어요. 돈이 없어 못 나가는 세대가 많아요.',ai:'시공사 추가 이주비는 공사비에 얹히고, 조합 보증은 조합 재무 위험이 커져요.',ch:[
+ {t:'시공사 추가 이주비 요청',e:{mig:20,cost:0.03},r:'시공사가 추가 이주비를 빌려주기로 했어요.'},
+ {t:'조합이 보증 서기',e:{mig:16,f:-5,k:4},r:'조합 보증으로 대출을 텄어요.'},
+ {t:'각자 알아서',e:{mig:6,t:-5},r:'이주가 더뎌요.'}]},
+{s:5,id:'s5b',who:'세입자 협의회',title:'세입자 대책',text:'세입자들은 조합원이 아니라서 보상 대상이 아니에요. 그래도 갑자기 나가야 하는 건 똑같아요.',ai:'법적 의무는 없지만 세입자 이사비 지원은 이주 속도를 크게 높여요.',ch:[
+ {t:'이사비 지원',e:{mig:15,xp:0.5,t:4,fl:'tenant'},r:'세입자들이 고맙다며 빨리 나가주셨어요.'},
+ {t:'법대로',e:{mig:5,t:-3},r:'세입자 협의회가 천막을 쳤어요.'}]},
+{s:5,id:'s5c',who:'버티는 세대',title:'끝까지 안 나가는 집',text:'"웃돈 안 주면 못 나간다." 몇 세대가 버티고 있어요.',ai:'명도소송은 확실하지만 오래 걸리고, 웃돈은 빠르지만 "버티면 돈 준다"는 선례가 생겨요.',ch:[
+ {t:'명도소송',e:{mig:12,m:5},r:'판결까지 5개월 걸렸어요.'},
+ {t:'웃돈 주고 내보내기',e:{mig:14,xp:0.6,t:-5},r:'빨리 해결했지만 소문이 났어요.'}]},
+{s:5,id:'s5d',who:'관리소장',title:'빈 단지 관리',text:'이주한 집이 늘면서 밤에 빈집에 누가 드나든다는 신고가 들어와요.',ai:'보안 비용을 아끼면 사고 시 조합 책임 문제가 생길 수 있어요.',ch:[
+ {t:'보안업체·CCTV 설치',e:{f:-2,t:2,mig:3},r:'단지가 안전해졌어요.'},
+ {t:'비용 아끼기',p:()=>0.6,ok:{e:{},r:'다행히 별일 없었어요.'},ng:{e:{t:-6,xp:0.3},r:'빈집에 불이 났어요. 다친 사람은 없지만 뉴스에 나왔어요.'}}]},
+{s:5,id:'s5e',who:'철거업체',title:'석면 철거',text:'오래된 아파트라 석면 자재가 많아요. 제대로 하면 오래 걸리고 돈이 들어요.',ai:'석면 해체 규정 위반은 형사처벌과 공사 중지 사유예요.',ch:[
+ {t:'규정대로 정석 해체',e:{m:2,xp:0.4,t:3},r:'근처 학교 학부모들이 안심했어요.'},
+ {t:'대충 빨리',e:{m:-1,k:18},r:'빨라졌지만 인근 주민이 사진을 찍어갔어요.'}]},
+{s:5,id:'s5f',who:'철거업체 사장',title:'"따로 챙겨드릴게요"',text:'철거업체 사장이 계약해주면 공사비의 3%를 따로 챙겨주겠대요.',ai:'철거 용역 리베이트는 정비사업 비리의 대표 유형이에요.',ch:[
+ {t:'받는다',e:{k:35,br:1,xp:0.6},r:'통장에 돈이 들어왔어요. 아무도 모를 거라고 생각하고 싶어요.'},
+ {t:'거절하고 공개 입찰',e:{t:4,m:1},r:'공개 입찰로 다른 업체를 골랐어요.'}]},
+{s:5,id:'s5g',who:'캣맘 주민',title:'단지 고양이들과 벚나무',text:'단지에 길고양이 30마리와 40년 된 벚나무가 있어요. 철거 전에 어떻게 할지 묻는 민원이 많아요.',ai:'구조와 이식 비용은 크지 않고 이미지 효과는 커요.',ch:[
+ {t:'고양이 구조·벚나무 이식',e:{xp:0.1,t:6,fl:'cats'},r:'벚나무는 새 단지 중앙광장에 다시 심기로 했어요.'},
+ {t:'일정대로 진행',e:{t:-3},r:'동물단체 SNS에 단지 이름이 올라갔어요.'}]},
+{s:5,id:'b5',boss:1,who:'철거 착수',title:S=>`이주율 ${Math.round(S.mig)}%`,text:S=>S.mig>=100?'모든 세대가 이주를 마쳤어요. 철거를 시작할 수 있어요.':`아직 ${Math.round(100-S.mig)}%가 남아 있어요. 철거하려면 결단이 필요해요.`,ai:'강제집행은 빠르지만 상처가 남고, 기다리면 이자가 계속 나가요.',ch:[
+ {t:'철거 시작!',req:S=>S.mig>=100,e:{pass:1,m:2},r:'굴착기가 들어왔어요. 40년 된 아파트가 무너지고 있어요.'},
+ {t:'강제집행 신청',req:S=>S.mig<100,e:{pass:1,m:3,t:-6,mig:100},r:'강제집행으로 마지막 세대가 나갔어요. 뒷맛이 씁쓸해요.'},
+ {t:'설득하며 기다리기',req:S=>S.mig<100,e:{pass:1,m:8,mig:100,t:2},r:'8개월 기다렸어요. 이자는 계속 나갔지만 상처는 덜 남았어요.'}]},
+/* 6 착공분양 */
+{s:6,id:'s6a',who:S=>BUILDERS[S.builder??1].name,title:'공사비 증액 요구',text:S=>`"자재값, 인건비가 너무 올랐습니다. 공사비 ${S.flags.hidden?'25':'15'}% 올려주지 않으면 공사 중단합니다." ${S.flags.capClause?'우리 계약서엔 증액 상한 조항이 있어요.':''}`,ai:S=>S.flags.capClause?'증액 상한 조항 덕분에 협상이 아주 유리해요.':(S.flags.hidden?'드림하이 계약서의 재산정 조항 때문에 협상 여지가 작아요.':'공사비 검증을 받으면 협상 근거가 생겨요.'),ch:[
+ {t:'요구 수용',e:{cost:S=>S.flags.capClause?0.04:(S.flags.hidden?0.2:0.12)},r:'공사는 계속되지만 비례율이 떨어졌어요.'},
+ {t:'공사비 검증 받고 협상',p:S=>clamp(0.35+S.t/200+(S.flags.capClause?0.35:0)-(S.flags.hidden?0.2:0),0.1,0.95),ok:{e:{cost:S=>S.flags.hidden?0.08:0.05,m:3,fl:'nego'},r:'검증 결과를 근거로 증액 폭을 절반 이하로 줄였어요!'},ng:{e:{cost:S=>S.flags.hidden?0.17:0.1,m:5},r:'결렬 직전까지 갔다가 결국 대부분 들어줬어요.'}},
+ {t:'공사 중단 감수, 끝까지 버팀',e:{m:14,cost:0.03,t:-4,xp:1},r:'1년 넘게 공사가 멈췄어요. 이자는 계속 쌓여요.'}]},
+{s:6,id:'s6b',who:'현장소장',title:'땅속에서 기와가…',text:'터파기 중에 조선시대 기와 조각과 건물 터가 나왔어요. 신고하면 발굴 조사로 공사가 멈춰요.',ai:'매장문화재를 발견하면 신고는 법적 의무예요. 은폐는 형사처벌 대상이에요.',ch:[
+ {t:'신고하고 정식 발굴',e:{m:7,t:3,fl:'heritage'},r:'조사 끝에 유구는 단지 안 작은 전시관으로 보존하기로 했어요.'},
+ {t:'못 본 걸로 하고 덮는다',e:{k:40,br:1},r:'콘크리트가 부어졌어요. 인부 몇 명이 사진을 찍은 것 같아요.'}]},
+{s:6,id:'s6c',who:'현장소장',title:'공기 단축 압박',text:'이자 부담 때문에 공사를 서두르자는 의견이 많아요. 현장소장은 겨울 콘크리트 타설이 위험하대요.',ai:'무리한 공기 단축은 사고 위험을 높여요. 사고가 나면 재시공으로 오히려 훨씬 늦어져요.',ch:[
+ {t:'안전 우선, 일정대로',e:{m:1,t:2},r:'겨울엔 보양 작업을 충분히 했어요.'},
+ {t:'공기 단축 지시',p:()=>0.7,ok:{e:{m:-4},r:'4개월 단축했어요. 운이 좋았어요.'},ng:{e:{m:10,xp:2,t:-12,k:15},r:'일부 층 콘크리트 강도 미달로 재시공. 뉴스에 나왔어요.'}}]},
+{s:6,id:'s6d',who:'분양대행사',title:'선분양 vs 후분양',text:S=>`지금 분양시장 지수는 ${Math.round(S.mkt)}. 지금 분양할지, 골조를 더 올리고 분양할지 정해야 해요.`,ai:'후분양은 분양가를 더 받을 수 있지만 그동안 대출로 버텨야 해서 이자가 늘어요.',ch:[
+ {t:'바로 선분양',e:{},r:'분양 일정을 확정했어요.'},
+ {t:'후분양으로 간다',e:{m:6,price:0.05},r:'공정률 80%에 분양하기로 했어요.'}]},
+{s:6,id:'s6e',who:'분양대행사',title:'견본주택 마케팅',text:'견본주택을 강남 한복판에 크게 지을지, 단지 안에 작게 할지 고민이에요.',ai:'대형 견본주택은 청약 경쟁률에 도움이 되지만 비용이 커요.',ch:[
+ {t:'강남에 대형 견본주택',e:{xp:0.4,price:0.02,mkt:2},r:'오픈 첫 주말에 3만 명이 다녀갔어요.'},
+ {t:'온라인 견본주택 + 소형',e:{},r:'비용을 아꼈어요.'}]},
+{s:6,id:'s6f',who:'옆 단지 주민',title:'소음·먼지 민원',text:'공사장 소음과 먼지 때문에 옆 단지 주민들이 매일 민원을 넣어요.',ai:'방음벽과 살수를 늘리면 비용은 들지만 공사 중지 명령 위험이 줄어요.',ch:[
+ {t:'방음벽 높이고 보상',e:{xp:0.5,t:2},r:'민원이 잦아들었어요.'},
+ {t:'법적 기준은 지키고 있음',p:()=>0.5,ok:{e:{},r:'별탈 없이 지나갔어요.'},ng:{e:{m:2,t:-3},r:'구청이 공사 일부 중지 명령을 내렸어요.'}}]},
+{s:6,id:'b6',boss:1,who:'일반분양',title:'일반분양가 결정',text:S=>`청약 접수를 앞두고 있어요. 시장 지수 ${Math.round(S.mkt)}. 분양가를 정하세요.`,ai:S=>S.mkt>=105?'시장이 뜨거워요. 높게 불러도 완판 가능성이 높아요.':(S.mkt<95?'시장이 차가워요. 높게 부르면 미분양 위험이 커요.':'시장은 보통이에요. 적정가가 안전해요.'),ch:[
+ {t:'시세 수준으로 높게',p:S=>clamp((S.mkt-85)/30,0.1,0.95),ok:{e:{price:0.08,pass:1,fl:'soldOut'},r:'높은 분양가에도 완판! 비례율이 쭉 올랐어요.'},ng:{e:{price:-0.04,pass:1,fl:'unsold',m:4},r:'미분양이 쌓였어요. 할인분양으로 겨우 털어냈어요.'}},
+ {t:'적정가',p:S=>clamp((S.mkt-70)/30,0.3,0.98),ok:{e:{price:0.02,pass:1,fl:'soldOut'},r:'청약 경쟁률 두 자릿수, 완판!'},ng:{e:{price:-0.03,pass:1,fl:'unsold',m:2},r:'일부 미분양이 남았어요.'}},
+ {t:'낮게 불러 확실하게',e:{price:-0.04,t:3,pass:1,fl:'soldOut'},r:'경쟁률 수백 대 1로 완판했지만 "너무 싸게 판 거 아니냐"는 말도 있어요.'}]},
+/* 7 청산 */
+{s:7,id:'s7a',who:'입주 예정자',title:'사전점검 하자 폭탄',text:'사전점검에서 하자가 수천 건 나왔어요. 벽 균열, 누수, 타일 들뜸…',ai:'시공사와 보수 일정을 확정하는 게 우선이에요. 소송은 길지만 배상을 받을 수 있어요.',ch:[
+ {t:'시공사와 보수 협의',e:{t:4,m:1},r:'입주 전까지 대부분 보수하기로 했어요.'},
+ {t:'하자 소송',e:{m:4,xp:-0.6,t:2},r:'소송 끝에 배상금을 받았어요.'}]},
+{s:7,id:'s7b',who:'조합원 투표',title:'단지 이름 정하기',text:'새 단지 이름을 정해야 해요. 영어를 길게 붙일수록 비싸 보인다는 의견과, 부르기 쉬워야 한다는 의견이 맞서요.',ai:'이름은 시세에 약간, 조합원 만족도에 꽤 영향을 줘요.',ch:[
+ {t:'영어 길게 붙이기',e:{c:3,price:0.005},r:S=>`"${BUILDERS[S.builder??1].brand} ${S.z.short} 더 리버 에디션 퍼스트"로 확정. 택시 기사님이 못 알아들어요.`},
+ {t:'짧고 부르기 쉽게',e:{t:2},r:S=>`"${BUILDERS[S.builder??1].brand} ${S.z.short}"로 확정했어요.`}]},
+{s:7,id:'s7c',who:'조합 임원',title:'조합, 천천히 해산할까?',text:'임원 몇 명이 "남은 소송 핑계로 몇 년 더 조합을 유지하자"고 해요. 그동안 월급은 나오고요.',ai:'준공 후 해산을 미루며 운영비를 쓰는 건 실제로 큰 사회 문제예요. 신뢰가 크게 떨어져요.',ch:[
+ {t:'신속하게 청산',e:{t:8,m:1},r:'1년 안에 청산하기로 했어요.'},
+ {t:'몇 년 더 유지',e:{k:15,m:24,t:-10,f:-8},r:'월급은 계속 나와요. 조합원들 시선은 차가워요.'}]},
+{s:7,id:'s7d',who:'세무사',title:'조합 법인세 정산',text:'일반분양 수익에 대한 조합 법인세를 정산해야 해요. 절세 방법이 몇 가지 있어요.',ai:'적법한 비용 처리는 문제없지만 무리한 처리는 세무조사 대상이 될 수 있어요.',ch:[
+ {t:'적법한 범위에서 꼼꼼히',e:{xp:-0.3,f:2},r:'놓친 공제 항목까지 다 챙겼어요.'},
+ {t:'공격적 절세',p:()=>0.5,ok:{e:{xp:-0.8},r:'문제없이 넘어갔어요.'},ng:{e:{xp:0.5,k:15},r:'세무조사에서 추징당했어요.'}}]},
+{s:7,id:'b7',boss:1,who:'해산 총회',title:'청산금 배분',text:'정산해 보니 조합에 남은 돈이 있어요. 마지막 결정이에요.',ai:'임원 성과급은 총회 의결로 가능하지만, 조합원 정서와 크게 어긋나면 소송과 수사로 이어진 사례가 있어요.',ch:[
+ {t:'전액 조합원에게 환급',e:{t:8,pass:1},r:'세대별로 환급금이 나갔어요. 박수가 터졌어요.'},
+ {t:'임원 성과급 조금 + 환급',e:{t:-3,k:5,pass:1},r:'적당히 나눴어요. 불만은 크지 않아요.'},
+ {t:'조합장 성과급 30억 셀프 의결',e:{t:-25,k:30,pass:1,fl:'selfBonus'},r:'통장에 30억이 찍혔어요. 단톡방이 불타고 있어요.'}]},
+/* 돌발 */
+{s:-1,id:'g1',who:'뉴스 속보',title:'기준금리 인상',text:'한국은행이 기준금리를 크게 올렸어요. 사업비 대출 이자가 오를 거예요.',ai:'고정금리로 바꾸면 수수료가 들지만 이후 금리 변동 위험이 줄어요.',ch:[
+ {t:'고정금리로 전환',e:{rate:0.6,xp:0.3,fl:'fixed'},r:'이자율을 고정했어요.'},
+ {t:'변동금리 유지',e:{rate:0.9},r:'금리가 내려가길 기다려요.'}]},
+{s:-1,id:'g2',who:'부동산 뉴스',title:'서울 집값 급등',text:'서울 아파트값이 한 달 새 크게 뛰었어요. 재건축 단지 관심이 폭발하고 있어요.',ai:'시장이 좋을 때 속도를 내면 유리해요.',ch:[
+ {t:'분위기 타고 속도 내기',e:{mkt:9,m:-1,c:3},r:'다들 서두르자는 분위기예요.'},
+ {t:'원래 일정대로',e:{mkt:7,t:2},r:'흔들리지 않았어요.'}]},
+{s:-1,id:'g3',who:'부동산 뉴스',title:'거래 절벽',text:'대출 규제와 경기 둔화로 거래가 끊겼어요. 집값이 떨어지기 시작했어요.',ai:'하락장에서는 속도보다 비용 관리가 중요해요.',ch:[
+ {t:'사업비 긴축',e:{mkt:-8,xp:-0.4,t:-1},r:'운영비를 줄였어요.'},
+ {t:'버틴다',e:{mkt:-9},r:'시장이 회복되길 기다려요.'}]},
+{s:-1,id:'g4',who:'부동산 유튜버',title:'"이 조합 수상하다"',text:'구독자 50만 부동산 유튜버가 우리 조합 비리 의혹 영상을 올렸어요.',ai:S=>S.k>30?'감사 위험이 이미 높아요. 장부 공개는 양날의 검이 될 수 있어요.':'숨길 게 없다면 전면 공개가 가장 강력한 대응이에요.',ch:[
+ {t:'회계장부 전면 공개',p:S=>clamp(1-S.k/80,0.05,1),ok:{e:{t:9,fl:'openBooks'},r:'장부를 다 열었더니 의혹이 깨끗이 풀렸어요.'},ng:{e:{t:-10,k:15},r:'장부에서 문제 항목이 나왔어요. 2차 영상이 올라왔어요.'}},
+ {t:'명예훼손 고소',e:{t:-5,m:1},r:'"찔리니까 고소한다"는 댓글이 달려요.'},
+ {t:'무시',e:{t:-3},r:'조회수 100만. 신경 쓰여요.'}]},
+{s:-1,id:'g5',who:'주민 단톡방',title:'단톡방 내분',text:'단톡방에서 앞동과 뒷동이 편을 갈라 싸우고 있어요. 욕설까지 나왔어요.',ai:'강제 퇴장은 즉효지만 "입막음" 논란이 생겨요.',ch:[
+ {t:'오프라인 간담회 열기',e:{t:4,m:1},r:'얼굴 보고 얘기하니 많이 풀렸어요.'},
+ {t:'방장 권한으로 강퇴',e:{t:-6,c:-2},r:'조용해졌지만 다른 단톡방이 생겼어요.'}]},
+{s:-1,id:'g6',who:'서울시·구청',title:'합동 실태점검',text:'서울시가 정비사업 조합 합동 실태점검을 나왔어요.',ai:S=>S.k>25?'숨긴 게 있다면 자진 시정이 처벌을 줄이는 방법이에요.':'평소대로라면 문제없을 거예요.',ch:[
+ {t:'성실히 자료 제출',p:S=>clamp(1-S.k/70,0.05,1),ok:{e:{t:3,k:-5},r:'지적사항 거의 없이 끝났어요.'},ng:{e:{k:15,t:-6},r:'용역 계약 문제가 지적돼 수사의뢰됐어요.'}},
+ {t:'자료 일부 늦게 제출',e:{k:10},r:'점검반이 의심스러운 눈으로 봐요.'}]},
+{s:-1,id:'g7',who:'국토교통부',title:'재건축 규제 완화 발표',text:'정부가 재건축 규제를 풀었어요. 용적률을 더 받을 길이 열렸어요.',ai:'용적률 상향은 계획 변경 절차가 필요해서 시간이 걸려요.',ch:[
+ {t:'계획 변경해서 용적률 상향',e:{far:0.04,m:5},r:'세대 수를 늘렸어요.'},
+ {t:'일정 유지',e:{mkt:3},r:'시장 분위기만 좋아졌어요.'}]},
+{s:-1,id:'g8',req:S=>S.stage>=5,who:'뉴스',title:'레미콘·화물 파업',text:'레미콘과 화물 파업으로 전국 공사 현장이 멈췄어요.',ai:'기다리면 이자, 웃돈을 주면 비용이 들어요.',ch:[
+ {t:'파업 끝날 때까지 대기',e:{m:2},r:'2개월 쉬었어요.'},
+ {t:'웃돈 주고 자재 확보',e:{xp:0.5},r:'공사는 계속됐어요.'}]},
+/* 특수 */
+{s:-2,id:'R',trig:1,who:'비상대책위원회',title:S=>S.stage<=1?'추진위원장 교체 투표':'조합장 해임 총회',text:'신뢰도가 바닥이에요. 비대위가 서명을 모아 해임 총회를 발의했어요.',ai:S=>`현재 신뢰도 ${Math.round(S.t)}. 혁신안 발표는 신뢰도가 조금이라도 높을수록 성공 가능성이 커요.`,ch:[
+ {t:'사과하고 혁신안 발표',p:S=>clamp(0.35+S.t/50,0.1,0.85),ok:{e:{t:15,fl:'survivedRecall'},r:'해임안 부결! 마지막 기회를 얻었어요.'},ng:{e:{end:'recall'},r:'해임안이 가결됐어요.'}},
+ {t:'총회 무효 소송',p:()=>0.4,ok:{e:{t:-2,k:5,m:3,fl:'survivedRecall'},r:'법원이 절차상 하자를 인정했어요. 자리는 지켰지만…'},ng:{e:{end:'recall'},r:'소송도 지고 해임됐어요.'}}]},
+{s:-2,id:'A',trig:1,who:'경찰청 수사과',title:'압수수색',text:'경찰이 조합 사무실을 압수수색했어요. 용역 계약과 금품 수수 의혹이래요.',ai:'협조하면 처벌 수위가 낮아질 수 있어요. 실제로 받은 게 있다면 버티기는 매우 위험해요.',ch:[
+ {t:'자진 협조·사과',p:S=>S.bribes===0?0.95:0.45,ok:{e:{k:-35,t:-10},r:'경미한 절차 위반으로 마무리됐어요. 정신이 번쩍 들어요.'},ng:{e:{end:'jail'},r:'증거가 너무 많았어요.'}},
+ {t:'모른다고 버틴다',p:S=>S.bribes===0?0.8:0.2,ok:{e:{k:-20,t:-6},r:'증거 불충분으로 끝났어요.'},ng:{e:{end:'jail'},r:'통화 녹음이 나왔어요.'}}]},
+{s:-2,id:'F',trig:1,who:'조합 사무국',title:'운영자금 바닥',text:'조합 통장이 마이너스예요. 이번 달 직원 월급과 용역비를 못 줄 판이에요.',ai:'외부 대여는 나중 공사비에, 조합원 추가 분담은 신뢰에, 고금리 차입은 비용과 감사 위험에 영향을 줘요.',ch:[
+ {t:S=>S.builder!=null?'시공사에 추가 대여 요청':'정비업체에 대여 요청',e:{f:25,cost:0.015,k:3},r:'급한 불은 껐어요.'},
+ {t:'조합원 추가 분담',e:{f:25,t:-8},r:'세대당 수십만 원씩 걷었어요.'},
+ {t:'고금리 차입',e:{f:25,xp:0.8,k:6},r:'이자가 무서워요.'}]}
+];
+const CARD={};CARDS.forEach(c=>CARD[c.id]=c);
+
+const ACH=[
+ ['clean','청렴결백','금품·리베이트 한 번도 안 받고 완주'],['speed','스피드런','10년 안에 준공'],['trust90','민심의 화신','신뢰도 90 달성'],
+ ['c90','압도적 지지','동의율 90% 이상으로 조합 설립'],['tenant','세입자의 친구','세입자 이사비 지원'],['nego','협상의 달인','공사비 증액 협상 성공'],
+ ['heritage','문화재 지킴이','문화재 정식 발굴'],['recovered','위기 탈출','운영자금 마이너스에서 회복'],['landmark','스카이라인 메이커','초고층 랜드마크안 통과'],
+ ['survivedRecall','불사조','해임 총회에서 살아남기'],['openBooks','유리 지갑','장부 전면 공개로 의혹 해소'],['soldOut','완판 신화','일반분양 완판'],
+ ['bp120','황금 비례율','최종 비례율 120% 이상'],['cats','고양이 집사','단지 고양이 구조·벚나무 이식'],['reportedGift','내부고발자','받은 선물을 공개하고 돌려주기']
+];
+const FLAG_ACH=['tenant','nego','heritage','recovered','landmark','survivedRecall','openBooks','soldOut','cats','reportedGift'];
+
+const ENDS={
+ statue:{g:'S',t:'광장에 이름이 새겨진 조합장',d:(S,f)=>`돈 한 푼 받지 않고, 숫자 하나 속이지 않고 끝까지 왔어요. 조합원들이 중앙광장에 감사 비석을 세웠어요. 최종 비례율 ${f.ratio.toFixed(1)}%.`},
+ legend:{g:'S',t:'전설의 조합장',d:(S,f)=>`최종 비례율 ${f.ratio.toFixed(1)}%. 조합원들이 단지 이름보다 조합장 이름을 먼저 말해요. 옆 단지에서 "우리 조합장 좀 맡아달라"는 연락이 쏟아져요.`},
+ landmark:{g:'A',t:'한강의 새 얼굴',d:()=>'50층 타워가 한강 스카이라인 사진마다 등장해요. 관광객이 단지 앞에서 사진을 찍고, 시세는 신고가를 새로 썼어요.'},
+ speed:{g:'A',t:'초고속 재건축',d:S=>`${ym(S.m)} 만에 준공. 보통 15년 넘게 걸리는 일을 해냈어요. 다른 조합들이 견학을 와요.`},
+ success:{g:'B',t:'무사 준공',d:(S,f)=>`우여곡절 끝에 새 아파트가 올라갔어요. 84㎡ 기준 분담금 ${fmtShare(f.share)}. 입주민들은 대체로 만족해요.`},
+ even:{g:'C',t:'본전치기',d:(S,f)=>`84㎡ 기준 분담금 ${fmtShare(f.share)}. 새 집은 생겼지만 남는 건 별로 없어요. 그래도 이제 녹물은 안 나와요.`},
+ bomb:{g:'D',t:'분담금 폭탄',d:(S,f)=>`최종 비례율 ${f.ratio.toFixed(1)}%. 84㎡ 분담금이 ${fmtShare(f.share)}까지 불었어요. 입주는 했지만 엘리베이터에서 조합원을 마주치기가 겁나요.`},
+ unsold:{g:'D',t:'미분양의 늪',d:()=>'일반분양이 다 안 팔려서 할인분양 현수막이 걸렸어요. 먼저 산 사람들은 항의하고, 조합원 분담금은 늘었어요.'},
+ indicted:{g:'F',t:'준공, 그리고 소환장',d:()=>'입주식 날 아침, 검찰 출석 요구서가 왔어요. 그동안 받은 것들이 하나씩 드러나고 있어요. 단지는 완성됐지만 조합장 이름은 뉴스에만 남았어요.'},
+ selfBonus:{g:'F',t:'30억 성과급 스캔들',d:()=>'셀프 성과급이 언론에 보도됐어요. 조합원 집단소송으로 성과급은 환수되고, 조합장은 "탐욕의 아이콘"이 됐어요.'},
+ recall:{g:'F',t:'해임',d:()=>'해임 총회에서 큰 표차로 물러났어요. 새 집행부가 들어서고, 사업은 처음부터 다시 점검 중이에요.'},
+ jail:{g:'F',t:'구속',d:()=>'금품 수수와 계약 비리로 구속됐어요. 조합은 직무대행 체제가 됐고 사업은 몇 년째 멈췄어요.'},
+ bankrupt:{g:'F',t:'조합 파산',d:()=>'운영자금이 바닥나고 빚이 쌓여 조합 계좌가 압류됐어요. 사업은 사실상 중단됐어요.'},
+ drift:{g:'F',t:'표류하는 재건축',d:S=>`${ym(S.m)}째 사업이 끝나지 않아요. 아이들은 다 자라 이사를 갔고, 단지 입구엔 빛바랜 "재건축 축하" 현수막만 남았어요.`},
+ cancel:{g:'F',t:'정비구역 해제',d:()=>'동의가 끝내 모이지 않아 정비구역이 해제됐어요. 녹물 나오는 아파트에서 다시 리모델링 얘기가 나와요.'},
+ lose:{g:'F',t:'낙선',d:()=>'창립총회 조합장 선거에서 비대위 쪽 후보가 당선됐어요. 내가 모은 동의서로 남이 조합장이 됐어요.'}
+};
+const END_ORDER=Object.keys(ENDS);
+
+/* ---------- 계산 ---------- */
+const ym=m=>{const y=Math.floor(m/12),r=m%12;return y?(r?`${y}년 ${r}개월`:`${y}년`):`${r}개월`};
+const dstr=m=>`${2027+Math.floor(m/12)}.${String(m%12+1).padStart(2,'0')}`;
+function fmtE(v){return Math.abs(v)>=10000?(v/10000).toFixed(2)+'조':Math.round(v).toLocaleString()+'억'}
+function fmtShare(v){if(v<0)return `환급 약 ${(-v).toFixed(1)}억`;v=Math.round(v*10)/10;const e=Math.floor(v),c=Math.round((v-e)*10);return e?`약 ${e}억${c?` ${c}천만 원`:' 원'}`:`약 ${c}천만 원`}
+function fin(){
+ const z=S.z,newU=Math.round(z.units*z.ratio*S.far),rental=Math.round(newU*0.08),gen=Math.max(0,newU-z.units-rental);
+ const gp=z.price*S.price*S.mkt/100,mp=S.lockMp||z.price*0.78*(1+(S.mkt-100)/200);
+ const revG=gen*30*gp/1e4,revM=z.units*30*mp/1e4,cons=newU*30*1.35*z.cost*S.cost/1e4,etc=cons*0.18+S.cons0*S.xp/100;
+ const efc=Math.max(S.fc,S.cons0*0.15*(S.stage<7?1:0)+S.fc*(S.stage<7?0:1)),cost=cons+etc+efc,net=revG+revM-cost,ratio=net/S.asset*100,share=mp*34/1e4-(S.asset/z.units)*ratio/100;
+ return{newU,rental,gen,gp,mp,revG,revM,cons,etc,fc:efc,cost,net,ratio,share};
+}
+function pass(n){
+ if(n<=0){S.m=Math.max(0,S.m+n);return}
+ const d=S.cons0*STAGES[S.stage].debt,r=S.flags.fixed?Math.min(S.rate,S.fixRate||S.rate):S.rate;
+ S.fc+=d*r/100/12*n;S.f-=0.18*S.scale*n;S.m+=n;
+ S.mkt=clamp(S.mkt+R(-1.4,1.4)*Math.sqrt(n)/1.4+S.trend*n/3+(100-S.mkt)*0.012*n,70,135);
+ S.rate=clamp(S.rate+R(-0.13,0.13)*Math.sqrt(n),1.5,9);
+}
+function applyE(e){
+ for(const k in e){const v=V(e[k]);switch(k){
+  case'c':S.c=clamp(S.c+v,0,100);break;case't':S.t=clamp(S.t+v,0,100);break;case'k':S.k=clamp(S.k+v,0,100);break;
+  case'mig':S.mig=clamp(S.mig+v,0,100);break;case'f':S.f+=v*S.scale;break;case'cost':S.cost+=v;break;case'price':S.price+=v;break;
+  case'far':S.far+=v;break;case'xp':S.xp+=v;break;case'rate':S.rate=clamp(S.rate+v,1.5,9);break;case'mkt':S.mkt=clamp(S.mkt+v,65,145);break;
+  case'br':S.bribes+=v;break;case'builder':S.builder=v;break;case'pass':S.stagePass=!!v;break;case'end':S.pendingEnd=v;break;
+  case'fl':S.flags[v]=1;if(v==='fixed')S.fixRate=S.rate;break;}}
+}
+
+/* ---------- 진행 ---------- */
+function newGame(zi){
+ const z=ZONES[zi];
+ S={zi,stage:0,sc:0,turn:0,m:0,c:z.c0,t:z.t0,f:0,k:0,mig:45,rate:4,mkt:100,trend:0,far:1,cost:1,price:1,xp:0,fc:0,asset:1,cons0:1,lockMp:0,flags:{},bribes:0,used:[],deck:[],pending:[],ach:[],builder:null,fails:0,bossTries:0,stageLen:5,stagePass:false};
+ S.z=z;S.scale=z.units/1500;S.f=8*S.scale;
+ const f0=fin();S.cons0=f0.cons;S.asset=(f0.net-f0.cons*0.15)/z.bp;
+ enterGame();startStage(0);
+}
+function pickCards(stage,n){return shuffle(CARDS.filter(c=>c.s===stage&&!c.boss&&!S.used.includes(c.id)&&(!c.req||c.req(S)))).slice(0,n).map(c=>c.id)}
+function startStage(i){
+ S.stage=i;S.sc=0;S.bossTries=0;S.fails=0;S.stagePass=false;S.trend=R(-.45,.45);
+ if(i===5)S.mig=45;
+ if(i===1){S.c=clamp(S.c+8,0,100)}
+ if(i===7&&S.m<=120)addAch('speed');
+ const d=pickCards(i,4),gl=pickCards(-1,1);
+ if(gl.length&&Math.random()<0.75)d.splice(Math.floor(Math.random()*(d.length+1)),0,gl[0]);
+ d.push('b'+i);S.deck=d;S.stageLen=d.length;
+ updateAll();
+ const st=STAGES[i];
+ modal(`<div class="eyb">${i+1}단계 / 8단계</div><h1>${st.n}</h1><p>${st.desc}</p>${i===1?'<p style="color:#7fe3b4">정비구역 지정 소식에 분위기가 살아났어요. 동의율 +8</p>':''}<div class="mis">미션 · ${st.mission}</div>`,[{t:'시작',p:1,fn:nextCard}]);
+}
+function hardEnd(){
+ if(S.t<=0)return endGame('recall'),true;
+ if(S.k>=100)return endGame('jail'),true;
+ if(S.f<-40*S.scale)return endGame('bankrupt'),true;
+ if(S.m>300)return endGame('drift'),true;
+ return false;
+}
+function nextCard(){
+ busy=false;
+ if(hardEnd())return;
+ const id=S.pending.length?S.pending.shift():(S.deck.shift()||'b'+S.stage);
+ CUR=CARD[id];S.curId=id;S.sc++;S.turn++;
+ if(!CUR.boss&&!CUR.trig)S.used.push(id);
+ save();renderCard();updateAll();
+}
+function snap(){const f=fin();return{c:S.c,t:S.t,f:S.f,k:S.k,mig:S.mig,ratio:f.ratio,share:f.share,m:S.m}}
+function choose(i){
+ if(busy)return;busy=true;
+ const ch=CUR.ch[i],b=snap();let res;
+ if(ch.p){const pr=clamp(ch.p(S),0,1);res=Math.random()<pr?ch.ok:ch.ng;res={...res,fail:res===ch.ng}}else res={e:ch.e||{},r:ch.r};
+ const e=res.e||{};applyE(e);
+ const base=CUR.trig?0:CUR.boss?1:STAGES[S.stage].mpc;
+ pass(base+(e.m?V(e.m):0));
+ LAST={again:!!ch.again};
+ checkAch();checkTriggers();
+ renderResult(V(ch.t),V(res.r),b,res.fail);updateAll(b);
+}
+function checkTriggers(){
+ if(S.t<=15&&!S.flags.recallDone){S.flags.recallDone=1;S.pending.push('R')}
+ if(S.t>=40)S.flags.recallDone=0;
+ if(S.k>=70&&!S.flags.auditDone){S.flags.auditDone=1;S.pending.push('A')}
+ if(S.f<0&&!S.flags.inDebt){S.flags.inDebt=1;S.pending.push('F')}
+ if(S.f>0&&S.flags.inDebt){S.flags.inDebt=0;S.flags.recovered=1;addAch('recovered')}
+}
+function onNext(){
+ if(S.pendingEnd)return endGame(S.pendingEnd);
+ if(CUR.boss){
+  if(LAST.again){S.bossTries++;S.deck.unshift(CUR.id);return nextCard()}
+  if(S.stagePass&&STAGES[S.stage].check(S))return stageClear();
+  return stageFail();
+ }
+ nextCard();
+}
+function stageClear(){
+ const i=S.stage;
+ if(i===1&&S.c>=90)addAch('c90');
+ if(i===4)S.lockMp=fin().mp;
+ if(STAGES[i].endM)pass(STAGES[i].endM);
+ if(i===7)return endGame(finalEnding());
+ const f=fin();
+ modal(`<div class="eyb">단계 완료 · ${dstr(S.m)}</div><h1>${STAGES[i].clear}</h1><p>사업 시작 후 ${ym(S.m)}. 추정 비례율 ${f.ratio.toFixed(1)}%, 84㎡ 기준 분담금 ${fmtShare(f.share)}.</p>${i===6?'<p>30개월 공사 동안 이자도 함께 쌓였어요.</p>':''}`,[{t:'다음 단계로',p:1,fn:()=>startStage(i+1)}]);
+}
+function stageFail(){
+ const i=S.stage;S.fails++;
+ const why=STAGES[i].why(S);
+ if(i===1&&S.t<35)return endGame('lose');
+ if(i<=1&&S.fails>=3)return endGame('cancel');
+ if(S.fails>=3)return endGame('drift');
+ S.deck=[...pickCards(i,2),'b'+i];S.bossTries=0;S.stagePass=false;pass(3);updateAll();
+ modal(`<div class="eyb" style="color:var(--bad)">미션 실패</div><h1>${STAGES[i].n} 재도전</h1><p>${why} 3개월이 지났어요. 남은 문제를 정리하고 다시 도전해요.</p><div class="mis">미션 · ${STAGES[i].mission}</div>`,[{t:'다시 도전',p:1,fn:nextCard}]);
+}
+function finalEnding(){
+ const r=fin().ratio;
+ if(S.flags.selfBonus)return'selfBonus';
+ if(S.bribes>0&&S.k>=35)return'indicted';
+ if(S.flags.unsold&&r<100)return'unsold';
+ if(r<88)return'bomb';
+ if(S.bribes===0&&S.t>=90&&r>=105&&!S.flags.overpromise&&!S.flags.fakeShare)return'statue';
+ if(r>=115&&S.t>=65)return'legend';
+ if(S.flags.landmark&&r>=103)return'landmark';
+ if(S.m<=120&&r>=100)return'speed';
+ if(r>=100)return'success';
+ return'even';
+}
+function addAch(id){
+ if(!S||S.ach.includes(id))return;S.ach.push(id);
+ const all=ls.get('recon_ach',[]);if(!all.includes(id)){all.push(id);ls.set('recon_ach',all)}
+ const a=ACH.find(x=>x[0]===id);if(a)toast('업적 달성 · '+a[1]);
+}
+function checkAch(){FLAG_ACH.forEach(f=>S.flags[f]&&addAch(f));if(S.t>=90)addAch('trust90')}
+function endGame(id){
+ const finished=['statue','legend','landmark','speed','success','even','bomb','unsold','indicted','selfBonus'].includes(id);
+ if(finished){if(S.bribes===0)addAch('clean');if(fin().ratio>=120)addAch('bp120')}
+ const E=ENDS[id],f=fin();
+ S.ended=1;S.endPhase=finished?'new':(S.stage<5?'old':S.stage===5?'empty':'build');S.endGood=E.g==='S'||E.g==='A';
+ const seen=ls.get('recon_end',[]);if(!seen.includes(id)){seen.push(id);ls.set('recon_end',seen)}
+ ls.del('recon_save');$('#ov').classList.remove('show');
+ $('#app').classList.add('full');
+ const seenN=ls.get('recon_end',[]).length;
+ $('#ec').innerHTML=`<div class="eyb">엔딩 · ${S.z.complex}</div><span class="gr g${E.g}">${E.g}</span><h1>${E.t}</h1>
+ <p>${E.d(S,f)}</p>
+ <div class="sg"><div><i>기간</i><b>${ym(S.m)}</b></div><div><i>최종 비례율</i><b>${f.ratio.toFixed(1)}%</b></div><div><i>84㎡ 분담금</i><b>${fmtShare(f.share).replace('약 ','')}</b></div><div><i>신뢰도</i><b>${Math.round(S.t)}</b></div></div>
+ <h4 style="font-size:11px;color:var(--sub);margin:8px 0 5px">이번 판 업적 ${S.ach.length}개</h4>
+ <div class="chips">${S.ach.map(a=>`<span class="cp g">${ACH.find(x=>x[0]===a)[1]}</span>`).join('')||'<span class="cp">없음</span>'}</div>
+ <div style="font-size:11.5px;color:var(--sub)">엔딩 도감 ${seenN} / ${END_ORDER.length}</div>
+ <div class="mbt"><button class="btn" id="eCol">도감</button><button class="btn" id="eTitle">타이틀</button><button class="btn p" id="eNew">다시 하기</button></div>`;
+ $('#endov').classList.add('show');
+ $('#eNew').onclick=()=>{$('#endov').classList.remove('show');zoneSelect()};
+ $('#eTitle').onclick=showTitle;$('#eCol').onclick=collection;
+}
+
+/* ---------- UI ---------- */
+function modal(html,btns){
+ $('#mb').innerHTML=html+`<div class="mbt">${btns.map((b,i)=>`<button class="btn ${b.p?'p':''}" data-i="${i}">${b.t}</button>`).join('')}</div>`;
+ $('#ov').classList.add('show');$('#mb').scrollTop=0;
+ $('#mb').querySelectorAll('.mbt button').forEach(el=>el.onclick=()=>{$('#ov').classList.remove('show');const b=btns[+el.dataset.i];b.fn&&b.fn()});
+}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400)}
+const HK={c:'동의',t:'신뢰',k:'위험',f:'자금',cost:'공사비',price:'분양가',far:'세대수',xp:'비용',m:'기간',mig:'이주',mkt:'시장',rate:'금리'};
+function hints(ch){
+ const e=ch.p?ch.ok.e:ch.e||{};const out=[];
+ if(ch.p)out.push(`성공률 ${Math.round(clamp(ch.p(S),0,1)*100)}%`);
+ for(const k in e){if(!HK[k])continue;const v=V(e[k]);if(!v)continue;out.push(HK[k]+(v>0?'↑':'↓'))}
+ return out.slice(0,5).join(' · ');
+}
+function renderCard(){
+ const c=CUR,ai=ls.get('recon_ai',true);
+ const tag=c.boss?'<span class="tag boss">핵심 결정</span>':c.trig?'<span class="tag ev">긴급</span>':c.s===-1?'<span class="tag ev">돌발 이슈</span>':`<span class="tag">${STAGES[S.stage].sh}</span>`;
+ $('#panel').innerHTML=`<div class="ctop">${tag}<span class="who">${V(c.who)}</span><button class="aib ${ai?'':'off'}" id="aiT">AI 비서 ${ai?'켜짐':'꺼짐'}</button></div>
+ <h2>${V(c.title)}</h2><p class="txt">${V(c.text)}</p>
+ <div class="ai ${ai?'on':''}"><b>AI 분석</b> · ${V(c.ai)}</div>
+ <div class="chs">${c.ch.map((ch,i)=>(!ch.req||ch.req(S))?`<button class="ch" data-i="${i}">${V(ch.t)}${ai?`<small>${hints(ch)}</small>`:''}</button>`:'').join('')}</div>`;
+ $('#panel').scrollTop=0;
+ $('#aiT').onclick=()=>{ls.set('recon_ai',!ai);renderCard()};
+ $('#panel').querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+}
+function renderResult(t,r,b,fail){
+ const a=snap(),cp=[];
+ const add=(txt,good)=>cp.push(`<span class="cp ${good==null?'':good?'g':'b'}">${txt}</span>`);
+ const d=(k)=>a[k]-b[k];
+ if(Math.abs(d('c'))>=0.5)add(`동의율 ${d('c')>0?'+':''}${Math.round(d('c'))}`,d('c')>0);
+ if(Math.abs(d('t'))>=0.5)add(`신뢰 ${d('t')>0?'+':''}${Math.round(d('t'))}`,d('t')>0);
+ if(Math.abs(d('mig'))>=0.5&&S.stage===5)add(`이주율 ${d('mig')>0?'+':''}${Math.round(d('mig'))}`,d('mig')>0);
+ if(Math.abs(d('f'))>=0.05)add(`자금 ${d('f')>0?'+':''}${d('f').toFixed(1)}억`,d('f')>0);
+ if(Math.abs(d('ratio'))>=0.05)add(`비례율 ${d('ratio')>0?'+':''}${d('ratio').toFixed(1)}%p`,d('ratio')>0);
+ if(Math.abs(d('share'))>=0.01)add(`분담금 ${d('share')>0?'+':''}${(d('share')*1e4/1e4*10000).toFixed(0)}만`,d('share')<0);
+ if(Math.abs(d('k'))>=0.5)add(`감사위험 ${d('k')>0?'↑':'↓'}`,d('k')<0);
+ if(d('m')>0)add(`+${d('m')}개월`,null);
+ $('#panel').innerHTML=`<div class="res"><h3>선택 · ${t}</h3><p class="big ${fail?'bad-r':''}">${r}</p><div class="chips">${cp.join('')}</div><button class="nx" id="nx">다음</button></div>`;
+ $('#nx').onclick=onNext;
+}
+let prevH={};
+function updateAll(){
+ if(!S)return;
+ const f=fin(),st=S.stage;
+ const c5=st===5;
+ const items=[
+  ['d',dstr(S.m),`${ym(S.m)}째`,''],
+  ['c',c5?Math.round(S.mig)+'%':Math.round(S.c)+'%',c5?'이주율':'동의율',(st<=1&&S.c<(st?75:50))||(c5&&S.mig<100)?'bad':''],
+  ['t',Math.round(S.t),'신뢰도',S.t<25?'bad':S.t>=70?'good':''],
+  ['f',(Math.abs(S.f)<10?S.f.toFixed(1):Math.round(S.f))+'억','운영자금',S.f<0?'bad':''],
+  ['r',f.ratio.toFixed(1)+'%','추정 비례율',f.ratio<90?'bad':f.ratio>=105?'good':''],
+  ['s',(f.share<0?'+':'')+Math.abs(f.share).toFixed(1)+'억',f.share<0?'84㎡ 환급':'84㎡ 분담금',f.share>4?'bad':''],
+  ['i',S.rate.toFixed(2)+'%','금리',S.rate>5.5?'bad':''],
+  ['m',Math.round(S.mkt),'시장 지수',S.mkt<92?'bad':S.mkt>=108?'good':'']
+ ];
+ $('#top').innerHTML=items.map(([k,v,l,cl])=>`<div class="st ${cl} ${prevH[k]!==undefined&&prevH[k]!==String(v)?'fl':''}"><b>${v}</b><i>${l}</i></div>`).join('')+
+  `<div class="st ${S.k>=50?'bad':''}"><b>${Math.round(S.k)}</b><i>감사위험</i><div class="rb"><div style="width:${S.k}%"></div></div></div>`;
+ items.forEach(([k,v])=>prevH[k]=String(v));
+ $('#prog').innerHTML=STAGES.map((s,i)=>`<div class="nd ${i<st?'done':i===st?'cur':''}">${s.sh}</div>`).join('');
+ $('#loc').innerHTML=`<b>${S.z.complex}</b> · ${S.z.name}<br>${STAGES[st].n} · 이슈 ${Math.min(S.sc,S.stageLen)}/${S.stageLen}`;
+}
+function missions(){
+ const st=STAGES[S.stage];
+ modal(`<div class="eyb">현재 미션</div><h1>${st.n}</h1><div class="mis">${st.mission}<br><span style="font-weight:500;color:var(--sub);font-size:12px">${st.check(S)?'조건 충족':'아직 조건 미달'} · 남은 이슈 ${S.deck.length+S.pending.length}건</span></div>
+ <h4>서브 미션 (업적) · ${S.ach.length}/${ACH.length}</h4><div class="lst">${ACH.map(a=>`<div class="li ${S.ach.includes(a[0])?'on':''}"><b>${S.ach.includes(a[0])?'달성 · ':''}${a[1]}</b>${a[2]}</div>`).join('')}</div>`,[{t:'닫기',p:1}]);
+}
+function finance(){
+ const f=fin(),b=S.builder!=null?BUILDERS[S.builder].name:'미정';
+ modal(`<div class="eyb">조합 재무 현황 · ${dstr(S.m)}</div><h1>추정 비례율 ${f.ratio.toFixed(1)}%</h1>
+ <p style="font-size:12px">비례율 = (총수입 − 총사업비) ÷ 종전자산 총액. 100%보다 높으면 조합원 권리가액이 늘고, 낮으면 분담금이 늘어요.</p>
+ <table class="tb"><tr><td>새 단지 / 조합원 / 일반분양 / 임대</td><td>${f.newU.toLocaleString()} / ${S.z.units.toLocaleString()} / ${f.gen.toLocaleString()} / ${f.rental.toLocaleString()}세대</td></tr>
+ <tr><td>일반분양가 (3.3㎡당)</td><td>${Math.round(f.gp).toLocaleString()}만 원</td></tr>
+ <tr><td>조합원 분양가 (3.3㎡당)${S.lockMp?' · 확정':''}</td><td>${Math.round(f.mp).toLocaleString()}만 원</td></tr>
+ <tr><td>일반분양 수입</td><td>${fmtE(f.revG)}</td></tr><tr><td>조합원 분양 수입</td><td>${fmtE(f.revM)}</td></tr>
+ <tr><td>공사비 (시공사: ${b})</td><td>${fmtE(f.cons)}</td></tr><tr><td>기타 사업비·보상·소송</td><td>${fmtE(f.etc)}</td></tr><tr><td>금융비용 (예상 포함)</td><td>${fmtE(f.fc)}</td></tr>
+ <tr><td>종전자산 총액</td><td>${fmtE(S.asset)}</td></tr>
+ <tr class="k"><td>84㎡ 평균 추정 분담금</td><td>${fmtShare(f.share)}</td></tr></table>`,[{t:'닫기',p:1}]);
+}
+function menu(){modal(`<h1>메뉴</h1><p>진행 상황은 이 기기 브라우저에 자동 저장돼요.</p>`,[{t:'하는 법',fn:help},{t:'개발자 정보',fn:dev},{t:'도감',fn:collection},{t:'타이틀로',fn:showTitle},{t:'계속하기',p:1}])}
+function help(){modal(`<h1>하는 법</h1><p>8단계 동안 사건 카드가 나와요. 선택지를 고르면 동의율, 신뢰도, 운영자금, 비례율, 감사위험이 움직이고 시간이 흘러요. 단계 마지막엔 핵심 결정이 있고, 미션을 못 채우면 재도전해야 해요.</p>
+<h4>꼭 알아둘 것</h4><p>AI 비서를 켜면 선택지별 성공률과 영향 방향을 알려줘요. 판단은 당신 몫이에요.<br>시간이 길어질수록 이자가 쌓여 비례율이 떨어져요. 특히 이주·착공 단계에서요.<br>신뢰도가 바닥나면 해임 총회, 감사위험이 높아지면 압수수색이 와요.<br>엔딩은 16가지, 업적은 15개예요.</p>`,[{t:'알겠어요',p:1}])}
+function dev(){modal(`<div class="eyb">개발자 정보</div><h1>나는야 서울 조합장</h1><table class="tb"><tr><td>개발자</td><td>남지원</td></tr><tr><td>소속</td><td>건국대학교 부동산학과 21학번</td></tr><tr><td>최초 개발일</td><td>2026.12.14. 14:00</td></tr><tr><td>연락처</td><td style="user-select:text;-webkit-user-select:text">jshshs88@naver.com</td></tr></table>`,[{t:'닫기',p:1}])}
+function collection(){
+ const se=ls.get('recon_end',[]),sa=ls.get('recon_ach',[]);
+ modal(`<h1>도감</h1><h4>엔딩 ${se.length} / ${END_ORDER.length}</h4><div class="lst">${END_ORDER.map(k=>se.includes(k)?`<div class="li on"><b>${ENDS[k].g} · ${ENDS[k].t}</b></div>`:`<div class="li lk"><b>???</b></div>`).join('')}</div>
+ <h4>업적 ${sa.length} / ${ACH.length}</h4><div class="lst">${ACH.map(a=>`<div class="li ${sa.includes(a[0])?'on':'lk'}"><b>${a[1]}</b>${a[2]}</div>`).join('')}</div>`,[{t:'닫기',p:1}]);
+}
+function zoneSelect(){
+ const st=['★★★★★','★★★★','★★★','★★'];
+ modal(`<h1>어느 단지의 조합장이 될까요?</h1><div class="zg">${ZONES.map((z,i)=>`<button class="zc" data-z="${i}"><span class="zt">${z.tag}</span><b>${z.complex}</b><span class="zd">${z.desc}</span><span class="zs">${z.name}<br>${z.built}년 준공 · ${z.units.toLocaleString()}세대<br>사업성 ${st[i]} · 난이도 ${z.diff}</span></button>`).join('')}</div>`,[{t:'취소',fn:()=>{if(!S||S.ended)showTitle()}}]);
+ $('#mb').querySelectorAll('.zc').forEach(b=>b.onclick=()=>{$('#ov').classList.remove('show');newGame(+b.dataset.z)});
+}
+function showTitle(){
+ S=null;CUR=null;$('#endov').classList.remove('show');$('#ov').classList.remove('show');
+ $('#app').classList.add('full');$('#title').classList.remove('hide');
+ $('#tCont').style.display=ls.get('recon_save',null)?'':'none';
+}
+function enterGame(){$('#title').classList.add('hide');$('#endov').classList.remove('show');$('#app').classList.remove('full');prevH={}}
+function save(){if(!S||S.ended)return;const o={...S};delete o.z;ls.set('recon_save',o)}
+function load(){
+ const o=ls.get('recon_save',null);if(!o)return;
+ S=o;S.z=ZONES[S.zi];CUR=CARD[S.curId];enterGame();
+ if(!CUR){startStage(S.stage);return}
+ renderCard();updateAll();
+}
+$('#tNew').onclick=zoneSelect;$('#tCont').onclick=load;$('#tCol').onclick=collection;$('#tHelp').onclick=help;$('#tDev').onclick=dev;
+$('#bMis').onclick=missions;$('#bFin').onclick=finance;$('#bMenu').onclick=menu;
+document.addEventListener('keydown',e=>{if($('#ov').classList.contains('show'))return;const n=$('#nx');if(n&&(e.key===' '||e.key==='Enter')){n.click();e.preventDefault();return}const b=document.querySelectorAll('#panel .ch')[+e.key-1];if(b)b.click()});
+
+/* ---------- 그래픽 ---------- */
+const cv=$('#scene'),g=cv.getContext('2d');
+let W=1,H=1,DPR=1,baked=null,bakedKey='',cranes=[],roads=[],lastT=0;
+function resize(){const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);bakedKey=''}
+const ro=new ResizeObserver(resize);ro.observe($('#sw'));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const h2r=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const sh=(h,f)=>`rgb(${h2r(h).map(v=>Math.round(clamp(v*f,0,255))).join(',')})`;
+const mx=(a,b,t)=>{const A=h2r(a),B=h2r(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+const PAL={
+ day:{sky:['#3f78c0','#86b4e3','#d4e5f4'],haze:'#c8d7e6',m0:'#93a6bb',m1:'#7a8ea4',city:'#a3b3c4',city2:'#8193a8',L:1,water:['#7aa0c4','#3f6890']},
+ dusk:{sky:['#26244f','#a9577a','#f3a35d'],haze:'#e19f7e',m0:'#7c6280',m1:'#5a4262',city:'#6e5573',city2:'#4e3b58',L:.7,water:['#b47a80','#3a2b4c']},
+ night:{sky:['#02040b','#0a1330','#1b2850'],haze:'#273457',m0:'#1a2238',m1:'#10172a',city:'#161d32',city2:'#0f1526',L:.3,water:['#121c3c','#050914']},
+ dawn:{sky:['#2f3d6b','#cf8c8e','#f6d2a8'],haze:'#e6c1a8',m0:'#8d84a0',m1:'#6d6384',city:'#948ca0',city2:'#6c6580',L:.82,water:['#a09ab6','#4c4c74']}
+};
+function params(){
+ if(!S)return{zi:0,river:true,phase:'new',tod:'night',season:2,prog:1,landmark:true,builder:0,floors:12,short:'반포'};
+ let phase=S.stage<5?'old':S.stage===5?'empty':S.stage===6?(S.sc<=1?'demo':'build'):'new';
+ if(S.ended)phase=S.endPhase;
+ const tods=['day','day','dusk','night','dawn','day','dusk','day'];
+ const mi=S.m%12,season=(mi===11||mi<2)?3:mi<5?0:mi<8?1:2;
+ return{zi:S.zi,river:S.z.river,phase,tod:S.ended?(S.endGood?'night':'dusk'):tods[S.turn%tods.length],season,prog:S.stage===6?clamp((S.sc-1)/Math.max(2,S.stageLen-1),0.15,1):1,landmark:!!S.flags.landmark,builder:S.builder??1,floors:S.z.floors,short:S.z.short};
+}
+function poly(x,p,f){x.fillStyle=f;x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill()}
+function ridge(x,base,amp,col,rnd,n){const h=[];for(let i=0;i<=n;i++)h.push(rnd());for(let k=0;k<2;k++)for(let i=1;i<n;i++)h[i]=(h[i-1]+h[i]*2+h[i+1])/4;
+ x.fillStyle=col;x.beginPath();x.moveTo(0,base+4);x.lineTo(0,base-amp*h[0]);for(let i=1;i<n;i++){x.quadraticCurveTo(i/n*W,base-amp*h[i],(i+.5)/n*W,base-amp*(h[i]+h[i+1])/2)}x.lineTo(W,base-amp*h[n]);x.lineTo(W,base+4);x.closePath();x.fill()}
+function bake(P){
+ const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);
+ const rnd=rng(P.zi*977+31),pal=PAL[P.tod],night=P.tod==='night';
+ const hY=H*0.47,rY=P.river?H*0.6:hY,gY=P.river?H*0.6:H*0.55;
+ cranes=[];roads=[];
+ /* 하늘 */
+ let gr=x.createLinearGradient(0,0,0,hY+30);gr.addColorStop(0,pal.sky[0]);gr.addColorStop(.62,pal.sky[1]);gr.addColorStop(1,pal.sky[2]);x.fillStyle=gr;x.fillRect(0,0,W,hY+40);
+ if(night){for(let i=0;i<140;i++){x.fillStyle=`rgba(255,255,255,${rnd()*.65+.1})`;const s=rnd()<.1?1.6:.9;x.fillRect(rnd()*W,rnd()*hY*.8,s,s)}
+  const mx0=W*.2,my=H*.14;gr=x.createRadialGradient(mx0,my,2,mx0,my,60);gr.addColorStop(0,'rgba(230,235,255,.35)');gr.addColorStop(1,'rgba(230,235,255,0)');x.fillStyle=gr;x.fillRect(mx0-60,my-60,120,120);
+  x.fillStyle='#f2efe4';x.beginPath();x.arc(mx0,my,10,0,7);x.fill();x.fillStyle='rgba(0,0,0,.08)';x.beginPath();x.arc(mx0+3,my-2,3,0,7);x.arc(mx0-3,my+3,2,0,7);x.fill()}
+ else{const sp={day:[W*.82,H*.12,9,'#fffbe8'],dusk:[W*.3,hY-10,18,'#ffcf8a'],dawn:[W*.86,hY-16,15,'#ffe0b0']}[P.tod];
+  gr=x.createRadialGradient(sp[0],sp[1],2,sp[0],sp[1],sp[2]*9);gr.addColorStop(0,'rgba(255,240,200,.55)');gr.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=gr;x.fillRect(0,0,W,hY+40);
+  x.fillStyle=sp[3];x.beginPath();x.arc(sp[0],sp[1],sp[2],0,7);x.fill()}
+ /* 산과 남산 */
+ ridge(x,hY,H*.17,mx(pal.haze,pal.m0,.45),rnd,16);
+ ridge(x,hY,H*.07,pal.m1,rnd,22);
+ const tx=W*.72,th=H*.085;x.fillStyle=pal.m1;x.beginPath();x.ellipse(tx,hY,W*.09,th,0,Math.PI,0);x.fill();
+ const ty=hY-th,tc=night?'#2b3248':sh('#e8ebef',pal.L);x.fillStyle=tc;x.fillRect(tx-1.6,ty-H*.12,3.2,H*.12);x.fillRect(tx-2.6,ty-H*.03,5.2,H*.03);
+ x.beginPath();x.ellipse(tx,ty-H*.085,6,3.2,0,0,7);x.fill();x.fillRect(tx-.5,ty-H*.17,1,H*.05);
+ if(night){x.fillStyle='#ff5a5a';x.beginPath();x.arc(tx,ty-H*.17,1.6,0,7);x.fill();x.fillStyle='rgba(180,210,255,.9)';x.fillRect(tx-5,ty-H*.087,10,1.2)}
+ /* 원경 도시 */
+ for(let L=0;L<2;L++){let px=-5;const col=L?pal.city2:mx(pal.haze,pal.city,.6),base=L?(P.river?hY+2:gY):hY+2;
+  while(px<W){const w=6+rnd()*(L?20:14),cl=Math.abs(px/W-.45)<.18?1.6:1,h=H*(L?.05+rnd()*.12:.02+rnd()*.07)*cl;x.fillStyle=col;x.fillRect(px,base-h,w,h);
+   if(night){for(let yy=base-h+3;yy<base-2;yy+=3.5)for(let xx=px+1.5;xx<px+w-1.5;xx+=3)if(rnd()<.28){x.fillStyle=rnd()<.7?'rgba(255,210,140,.75)':'rgba(190,220,255,.7)';x.fillRect(xx,yy,1.3,1.4)}}
+   else if(L){x.fillStyle='rgba(255,255,255,.08)';for(let yy=base-h+3;yy<base;yy+=4)x.fillRect(px+1,yy,w-2,.8)}
+   px+=w+rnd()*(L?4:2)}}
+ /* 한강 */
+ if(P.river){gr=x.createLinearGradient(0,hY,0,rY);gr.addColorStop(0,pal.water[0]);gr.addColorStop(1,pal.water[1]);x.fillStyle=gr;x.fillRect(0,hY+2,W,rY-hY);
+  x.fillStyle=sh('#5d7a55',pal.L);x.fillRect(0,hY+1,W,2.5);
+  for(let i=0;i<70;i++){x.fillStyle=night?`rgba(255,200,130,${rnd()*.25})`:`rgba(255,255,255,${rnd()*.18})`;x.fillRect(rnd()*W,hY+4+rnd()*(rY-hY-6),night?1:6+rnd()*18,night?(rY-hY)*rnd()*.5:.8)}
+  const by=hY+(rY-hY)*.42;x.fillStyle=night?'#1a1f2e':sh('#6e7480',pal.L);x.fillRect(0,by,W,3.2);
+  for(let px=12;px<W;px+=44){x.fillRect(px,by+3,2.4,(rY-hY)*.3);x.strokeStyle=x.fillStyle;x.lineWidth=1.2;x.beginPath();x.moveTo(px,by+3);x.quadraticCurveTo(px+22,by+10,px+44,by+3);x.stroke()}
+  if(night)for(let px=0;px<W;px+=9){x.fillStyle='rgba(255,220,150,.8)';x.fillRect(px,by-.6,1.4,1.2)}
+  roads.push({y:by+1.4,s:.04,n:16});
+  x.fillStyle=sh('#4f6b43',pal.L);x.fillRect(0,rY-5,W,5);x.fillStyle=sh('#5a5d63',pal.L);x.fillRect(0,rY,W,6);roads.push({y:rY+3,s:.06,n:20})}
+ /* 땅 */
+ const gc=['#5f7d4a','#3f6a3a','#7a6a3e','#c9ced3'][P.season];gr=x.createLinearGradient(0,gY,0,H);gr.addColorStop(0,sh(gc,pal.L*.9));gr.addColorStop(1,sh(gc,pal.L*.6));x.fillStyle=gr;x.fillRect(0,gY+(P.river?6:0),W,H);
+ complex(x,P,pal,gY+(P.river?6:0),rnd);
+ /* 전경 도로 */
+ x.fillStyle=sh('#3b3e44',pal.L);x.fillRect(0,H-17,W,17);x.fillStyle=sh('#8c8f94',pal.L);x.fillRect(0,H-18,W,1.5);
+ x.fillStyle=sh('#e8e2c8',pal.L);for(let px=0;px<W;px+=22)x.fillRect(px,H-9,10,1.2);roads.push({y:H-11,s:.1,n:7},{y:H-5,s:-.12,n:7});
+ for(let px=18;px<W;px+=70){x.fillStyle=sh('#2d3036',pal.L);x.fillRect(px,H-44,1.6,27);x.fillRect(px,H-44,7,1.6);
+  if(night||P.tod==='dusk'){gr=x.createRadialGradient(px+6,H-42,1,px+6,H-30,26);gr.addColorStop(0,'rgba(255,214,150,.45)');gr.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=gr;x.fillRect(px-20,H-60,52,50)}}
+ /* 대기 */
+ gr=x.createLinearGradient(0,hY-H*.12,0,gY+H*.08);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,hexA(pal.haze,night?.12:.22));gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,hY-H*.12,W,H*.3);
+ gr=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ return c;
+}
+function hexA(h,a){const[r,g2,b]=h2r(h);return`rgba(${r},${g2},${b},${a})`}
+function tree(x,X,base,r,P,pal,rnd){
+ const L=pal.L;x.fillStyle=sh('#4a3826',L);x.fillRect(X-r*.08,base-r*1.1,r*.16,r*1.1);
+ if(P.season===3){x.strokeStyle=sh('#5a4632',L);x.lineWidth=.8;for(let i=0;i<5;i++){x.beginPath();x.moveTo(X,base-r*.9);x.lineTo(X+(rnd()-.5)*r*1.6,base-r*(1.4+rnd()*.8));x.stroke()}x.fillStyle=`rgba(240,245,250,${.3+.4*L})`;x.beginPath();x.ellipse(X,base-r*1.55,r*.5,r*.14,0,0,7);x.fill();return}
+ const cols=[['#86b968','#f0b3c4'],['#2e6a36','#3c8445'],['#d27b30','#b44a2a']][P.season];
+ for(let i=0;i<4;i++){const cx=X+(rnd()-.5)*r*.9,cy=base-r*(1.3+rnd()*.6),rr=r*(.45+rnd()*.3);const gr=x.createRadialGradient(cx-rr*.3,cy-rr*.35,rr*.1,cx,cy,rr);gr.addColorStop(0,sh(cols[i%2],L*1.15));gr.addColorStop(1,sh(cols[i%2],L*.55));x.fillStyle=gr;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill()}
+}
+function slab(x,X,base,w,fl,fh,P,pal,rnd,o){
+ const h=fl*fh,dx=Math.min(w*.16,24),dy=-dx*.45,L=pal.L,night=P.tod==='night';
+ x.fillStyle='rgba(0,0,0,.22)';x.fillRect(X+3,base-1,w+dx,4);
+ let gr=x.createLinearGradient(0,base-h,0,base);gr.addColorStop(0,sh('#ddd1b6',L));gr.addColorStop(1,sh('#c3b597',L*.85));x.fillStyle=gr;x.fillRect(X,base-h,w,h);
+ poly(x,[[X+w,base-h],[X+w+dx,base-h+dy],[X+w+dx,base+dy],[X+w,base]],sh('#a99c80',L*.78));
+ poly(x,[[X,base-h],[X+dx,base-h+dy],[X+w+dx,base-h+dy],[X+w,base-h]],sh('#8f866f',L));
+ x.fillStyle=sh('#cdbfa2',L);x.fillRect(X+w*.42,base-h-fh*1.3,w*.13,fh*1.3);
+ for(let i=0;i<w/5;i++){x.fillStyle=`rgba(70,55,40,${rnd()*.09})`;x.fillRect(X+rnd()*w,base-h,1+rnd()*2,h*rnd())}
+ const cols=Math.max(4,Math.floor(w/12)),cw=w/cols;
+ for(let f=0;f<fl;f++){const y=base-h+f*fh;x.fillStyle=sh('#efe6d2',L);x.fillRect(X,y+fh-1,w,1);
+  for(let k=0;k<cols;k++){let wc;
+   if(o.empty)wc=rnd()<.18?'#050505':night?'#0b0d12':sh('#454a52',L);
+   else if(night)wc=rnd()<.55?(rnd()<.7?'#ffcf7a':'#cfe3ff'):'#141824';
+   else wc=rnd()<.15?sh('#d9c9a8',L):sh(f%2?'#6d8196':'#7a8da2',L);
+   x.fillStyle=wc;x.fillRect(X+k*cw+cw*.12,y+fh*.2,cw*.76,fh*.58)}}
+ x.save();x.translate(X+w+1,base-h+dy*.1+fh*2.2);x.transform(1,dy/dx,0,1,0,0);x.fillStyle=`rgba(90,70,50,${.55*L+.15})`;x.font=`700 ${Math.max(6,dx*.42)}px sans-serif`;x.fillText(String(o.n),1,0);x.restore();
+ x.fillStyle=`rgba(110,85,60,${.45*L+.1})`;x.font=`700 ${Math.max(6,fh*1.1)}px sans-serif`;x.fillText(P.short,X+4,base-h+fh*1.05);
+ if(o.empty){x.fillStyle=sh('#c63a3a',L);x.fillRect(X+w*.15,base-h*.55,w*.7,fh*1.7);x.fillStyle='#fff';x.font=`700 ${Math.max(6,fh*1.05)}px sans-serif`;x.textAlign='center';x.fillText('이주 완료 · 출입금지',X+w*.5,base-h*.55+fh*1.25);x.textAlign='left'}
+ if(o.cut){poly(x,[[X-2,base-h-2],[X+w+dx+2,base-h+dy-2],[X+w+dx+2,base-h*o.cut],[X+w*.7,base-h*(o.cut+.08)],[X+w*.4,base-h*(o.cut-.05)],[X-2,base-h*(o.cut+.06)]],sh('#3d3a36',.05));}
+}
+function glass(x,X,base,w,h,P,pal,rnd,o){
+ const dx=w*.32,dy=-dx*.4,night=P.tod==='night';
+ const tc={day:['#b3d3ef','#577ca4'],dusk:['#f2b08a','#4f416c'],night:['#1b2540','#0b1120'],dawn:['#ecc9b8','#6a6e98']}[P.tod];
+ x.fillStyle='rgba(0,0,0,.2)';poly(x,[[X,base],[X-w*.5,base+5],[X+w*.4,base+5],[X+w,base]],'rgba(0,0,0,.18)');
+ poly(x,[[X+w,base-h],[X+w+dx,base-h+dy],[X+w+dx,base+dy],[X+w,base]],tc[1]);poly(x,[[X+w,base-h],[X+w+dx,base-h+dy],[X+w+dx,base+dy],[X+w,base]],'rgba(0,0,0,.28)');
+ poly(x,[[X,base-h],[X+dx,base-h+dy],[X+w+dx,base-h+dy],[X+w,base-h]],night?'#2a3550':'rgba(230,240,250,.8)');
+ let gr=x.createLinearGradient(0,base-h,0,base);gr.addColorStop(0,tc[0]);gr.addColorStop(1,tc[1]);x.fillStyle=gr;x.fillRect(X,base-h,w,h);
+ if(!night){gr=x.createLinearGradient(X,0,X+w,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.3,'rgba(255,255,255,.22)');gr.addColorStop(.45,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(X,base-h,w,h)}
+ const fh=Math.max(3,h/42);
+ x.fillStyle='rgba(255,255,255,.08)';for(let y=base-h+fh;y<base;y+=fh)x.fillRect(X,y,w,.6);
+ x.fillStyle='rgba(0,0,0,.12)';for(let xx=X+4;xx<X+w;xx+=4)x.fillRect(xx,base-h,.5,h);
+ if(night||P.tod==='dusk')for(let y=base-h+fh*2;y<base-2;y+=fh)for(let xx=X+.5;xx<X+w-3;xx+=4)if(rnd()<(night?.55:.2)){x.fillStyle=rnd()<.75?'rgba(255,215,150,.9)':'rgba(200,225,255,.85)';x.fillRect(xx+.5,y+.6,3,fh-1.4)}
+ x.fillStyle=night?'rgba(220,235,255,.95)':'rgba(255,255,255,.6)';x.fillRect(X,base-h,w,1.6);x.fillRect(X,base-h+h*.05,w,.8);
+ if(o.brand){x.font=`700 ${Math.max(5.5,w*.1)}px sans-serif`;x.textAlign='center';x.fillStyle=night?'rgba(255,240,210,.95)':'rgba(255,255,255,.9)';x.fillText(o.brand,X+w/2,base-h+h*.038);x.textAlign='left'}
+ if(o.spire){x.fillStyle=night?'#cfe0ff':sh('#d8dde3',pal.L);x.fillRect(X+w*.5-1,base-h-h*.12,2,h*.12);poly(x,[[X+w*.2,base-h],[X+w*.5,base-h-h*.06],[X+w*.8,base-h]],night?'#7fa6e0':'rgba(220,230,240,.9)')}
+}
+function crane(x,mx0,base,top,l,r,pal){
+ const c=sh('#e3b21f',Math.max(.45,pal.L));x.strokeStyle=c;x.lineWidth=.8;
+ x.beginPath();x.moveTo(mx0-2,base);x.lineTo(mx0-2,top);x.moveTo(mx0+2,base);x.lineTo(mx0+2,top);
+ for(let y=base;y>top;y-=6){x.moveTo(mx0-2,y);x.lineTo(mx0+2,y-6)}
+ x.moveTo(l,top);x.lineTo(r,top);x.moveTo(l,top-3);x.lineTo(r*.6+mx0*.4,top-3);x.moveTo(mx0,top-10);x.lineTo(r,top);x.moveTo(mx0,top-10);x.lineTo(l,top);x.stroke();
+ x.fillStyle=c;x.fillRect(mx0-3,top-10,6,10);x.fillStyle=sh('#555',pal.L);x.fillRect(l,top,9,5);
+ if(P_night(pal)){x.fillStyle='#ff4040';x.beginPath();x.arc(mx0,top-11,1.5,0,7);x.arc(r,top,1.3,0,7);x.fill()}
+}
+const P_night=pal=>pal===PAL.night;
+function excavator(x,X,base,s,pal){
+ const L=Math.max(.4,pal.L);x.fillStyle=sh('#2f2f2f',L);x.fillRect(X,base-6*s,32*s,6*s);x.fillStyle=sh('#e0a91c',L);x.fillRect(X+3*s,base-15*s,24*s,9*s);x.fillRect(X+13*s,base-24*s,10*s,9*s);
+ x.fillStyle=sh('#9fc2de',L);x.fillRect(X+15*s,base-22*s,6*s,5*s);x.strokeStyle=sh('#e0a91c',L);x.lineWidth=3*s;x.beginPath();x.moveTo(X+25*s,base-13*s);x.lineTo(X+42*s,base-32*s);x.lineTo(X+53*s,base-12*s);x.stroke();
+ poly(x,[[X+49*s,base-14*s],[X+58*s,base-12*s],[X+55*s,base-4*s],[X+48*s,base-6*s]],sh('#3a3a3a',L));
+}
+function rubble(x,X,base,w,h,pal,rnd){
+ const pts=[[X,base]];for(let i=0;i<=10;i++){const t=i/10;pts.push([X+w*t,base-h*Math.sin(t*Math.PI)*(.6+rnd()*.5)])}pts.push([X+w,base]);
+ const gr=x.createLinearGradient(0,base-h,0,base);gr.addColorStop(0,sh('#9b9282',pal.L));gr.addColorStop(1,sh('#5f584d',pal.L));poly(x,pts,gr);
+ for(let i=0;i<w/3;i++){x.fillStyle=sh(rnd()<.5?'#b8ad98':'#6b645a',pal.L);const px=X+rnd()*w;x.fillRect(px,base-h*Math.sin((px-X)/w*Math.PI)*rnd()*.9,2+rnd()*3,1.5+rnd()*2)}
+ x.strokeStyle=sh('#7a4b30',pal.L);x.lineWidth=.8;for(let i=0;i<4;i++){const px=X+rnd()*w;x.beginPath();x.moveTo(px,base-h*.5);x.lineTo(px+8,base-h*.8);x.stroke()}
+}
+function fence(x,y,h,pal,txt){const L=pal.L;x.fillStyle=sh('#eef2f6',L);x.fillRect(0,y-h,W,h);x.fillStyle=sh('#2b5ea8',L);x.fillRect(0,y-h,W,2.2);x.fillRect(0,y-2,W,2);
+ x.fillStyle=sh('#9aa3ad',L);for(let px=0;px<W;px+=24)x.fillRect(px,y-h,.8,h);x.fillStyle=sh('#2b5ea8',L);x.font=`700 ${Math.max(6,h*.42)}px sans-serif`;for(let px=10;px<W;px+=170)x.fillText(txt,px,y-h*.32)}
+function complex(x,P,pal,gY,rnd){
+ const bot=H-19,back=gY+(bot-gY)*.36,front=bot-3,fh=Math.max(3.2,H*.0175),bn=P.builder!=null?BUILDERS[P.builder].brand:'';
+ if(P.phase==='old'||P.phase==='empty'){
+  for(let i=0;i<4;i++)slab(x,W*(.04+i*.245)+(rnd()-.5)*8,back,W*.17,P.floors,fh*.74,P,pal,rnd,{n:105+i,empty:P.phase==='empty'});
+  for(let i=0;i<16;i++)tree(x,rnd()*W,back+5,7+rnd()*3,P,pal,rnd);
+  for(let i=0;i<3;i++)slab(x,W*(.02+i*.335),front,W*.25,P.floors,fh,P,pal,rnd,{n:101+i,empty:P.phase==='empty'});
+  for(let i=0;i<10;i++)tree(x,rnd()*W,front+3,11+rnd()*5,P,pal,rnd);
+  if(P.phase==='empty')fence(x,bot,15,pal,'재건축 이주 완료 · 철거 예정 구역');
+ }else if(P.phase==='demo'){
+  [[.08,.5],[.6,.3]].forEach(([px,cut],i)=>{const X=W*px,w=W*.17,f=Math.max(3,Math.round(P.floors*cut));slab(x,X,back,w,f,fh*.74,P,pal,rnd,{n:105+i*2,empty:1});rubble(x,X-4,back-f*fh*.74+4,w+w*.16+8,fh*3,pal,rnd)});
+  rubble(x,W*.02,front-4,W*.4,H*.12,pal,rnd);rubble(x,W*.45,front-2,W*.5,H*.09,pal,rnd);
+  excavator(x,W*.36,front-8,1.1,pal);excavator(x,W*.7,front-6,.95,pal);
+  fence(x,bot,16,pal,`${bn} 재건축 공사 · 안전제일`);
+ }else{
+  const prog=P.phase==='build'?P.prog:1,lm=P.landmark;
+  const backT=[[.05,.36],[.3,.42],[.56,.39],[.8,.44]],frontT=[[.04,.5],[.36,lm?.78:.56],[.7,.52]];
+  backT.forEach(([px,hh],i)=>{const w=W*.075,h=H*hh*(0.93+rnd()*.1),X=W*px;
+   if(prog<1)building(x,X,back,w,h,prog,P,pal,rnd);else glass(x,X,back,w,h,P,pal,rnd,{brand:i===1?bn:''})});
+  if(prog>=1){for(let i=0;i<14;i++)tree(x,rnd()*W,back+6,8+rnd()*3,P,pal,rnd);x.fillStyle=sh('#d9d4c8',pal.L*.9);x.fillRect(W*.3,front-6,W*.4,4)}
+  frontT.forEach(([px,hh],i)=>{const w=W*(i===1&&lm?.11:.1),h=H*hh,X=W*px;
+   if(prog<1)building(x,X,front,w,h,prog,P,pal,rnd);else glass(x,X,front,w,h,P,pal,rnd,{brand:bn,spire:i===1&&lm})});
+  if(prog<1)fence(x,bot,16,pal,`${bn} 신축 공사 현장 · 안전제일`);
+  else for(let i=0;i<9;i++)tree(x,rnd()*W,front+3,12+rnd()*4,P,pal,rnd);
+ }
+}
+function building(x,X,base,w,hf,p,P,pal,rnd){
+ const h=Math.max(H*.05,hf*p),dx=w*.32,dy=-dx*.4,L=pal.L,fh=Math.max(3,hf/42),night=P.tod==='night';
+ poly(x,[[X+w,base-h],[X+w+dx,base-h+dy],[X+w+dx,base+dy],[X+w,base]],sh('#7d7a73',L*.8));
+ x.fillStyle=sh('#aaa69d',L);x.fillRect(X,base-h,w,h);
+ if(p>.45){const gh=h*.55,gr=x.createLinearGradient(0,base-gh,0,base);gr.addColorStop(0,night?'#1b2540':'#a5c3de');gr.addColorStop(1,night?'#0b1120':'#5b7c9d');x.fillStyle=gr;x.fillRect(X,base-gh,w,gh)}
+ x.fillStyle=sh('#6f6c66',L);for(let y=base-h;y<base;y+=fh)x.fillRect(X,y,w,.9);
+ x.fillStyle=sh('#d8b52d',L);x.fillRect(X-1,base-h,w+2,Math.min(h,fh*4));x.fillStyle=sh('#3e7d4a',L);x.fillRect(X-1,base-h+fh*4,w+2,Math.min(fh*2,h));
+ if(night){const gr=x.createRadialGradient(X+w/2,base-h,2,X+w/2,base-h,40);gr.addColorStop(0,'rgba(255,240,200,.5)');gr.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=gr;x.fillRect(X-40,base-h-40,w+80,80)}
+ const mx0=X+w+dx+5,top=base-h-Math.max(26,H*.08),l=mx0-w*.9,r=mx0+w*1.7;crane(x,mx0,base,top,l,r,pal);cranes.push({mx:mx0,top,l,r,bot:base-h-3});
+}
+/* 애니메이션 */
+const CL=Array.from({length:6},(_,i)=>({y:.06+((i*37)%30)/100,s:.006+((i*13)%7)/1000,o:i*190,w:60+((i*53)%60)}));
+function frame(t){
+ requestAnimationFrame(frame);if(t-lastT<33)return;lastT=t;
+ if(W<5)return;const P=params(),key=JSON.stringify(P)+cv.width+'x'+cv.height;
+ if(key!==bakedKey){baked=bake(P);bakedKey=key}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(baked,0,0);g.setTransform(DPR,0,0,DPR,0,0);
+ const night=P.tod==='night';
+ CL.forEach(c=>{const x0=((c.o+t*c.s)%(W+260))-130,y0=H*c.y;g.fillStyle=night?'rgba(80,90,120,.18)':P.tod==='day'?'rgba(255,255,255,.55)':'rgba(255,200,190,.38)';
+  g.beginPath();g.ellipse(x0,y0,c.w*.5,c.w*.12,0,0,7);g.ellipse(x0+c.w*.18,y0-c.w*.07,c.w*.24,c.w*.11,0,0,7);g.ellipse(x0-c.w*.15,y0-c.w*.04,c.w*.2,c.w*.09,0,0,7);g.fill()});
+ roads.forEach((rd,ri)=>{for(let i=0;i<rd.n;i++){let x0=((i*W/rd.n*1.37+t*rd.s*(1+(i%3)*.2)+ri*97)%W+W)%W;
+  if(night||P.tod==='dusk'){g.fillStyle=rd.s>0?'rgba(255,245,220,.95)':'rgba(255,70,70,.9)';g.fillRect(x0,rd.y-.6,2.2,1.4)}
+  else{g.fillStyle=['#e8e8e8','#30343a','#9a2b2b','#2d4f86','#c9c9c9'][i%5];g.fillRect(x0,rd.y-1.2,rd.y>H-20?7:4,rd.y>H-20?3:1.8)}}});
+ cranes.forEach((c,i)=>{const hx=c.mx+(c.r-c.mx)*(.55+.3*Math.sin(t/4000+i*2)),hy=c.bot-8+6*Math.sin(t/2500+i);g.strokeStyle='rgba(40,40,40,.8)';g.lineWidth=.6;g.beginPath();g.moveTo(hx,c.top);g.lineTo(hx,hy);g.stroke();g.fillStyle='#8a6d3b';g.fillRect(hx-4,hy,8,3)});
+ if(P.phase==='demo')for(let i=0;i<26;i++){const k=(t/40+i*37)%100,px=W*(.25+(i%9)*.07)+Math.sin(t/900+i)*8,py=H*.82-k*.7;g.fillStyle=`rgba(190,175,150,${.22*(1-k/100)})`;g.beginPath();g.arc(px,py,4+k*.12,0,7);g.fill()}
+ if(P.season===3)for(let i=0;i<70;i++){const px=((i*73+t*.012*(1+i%3))%W),py=((i*131+t*.03*(1+i%4))%H);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(px+Math.sin(t/700+i)*3,py,1.6,1.6)}
+ if(S&&S.ended&&S.endGood)for(let k=0;k<3;k++){const cyc=(t/1800+k*.37)%1,bx=W*(.15+k*.22),by=H*(.15+k*.06);if(cyc<.6){const r=cyc*90;for(let j=0;j<18;j++){const a=j/18*6.283;g.fillStyle=`hsla(${(k*110+j*8)%360},90%,70%,${1-cyc/.6})`;g.fillRect(bx+Math.cos(a)*r,by+Math.sin(a)*r+cyc*12,2,2)}}}
+}
+requestAnimationFrame(frame);
+showTitle();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
